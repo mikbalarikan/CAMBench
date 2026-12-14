@@ -1,29 +1,34 @@
 # NX 2206 · six-part validation
 
-Pre-release validation covered six more native Siemens NX 2206 projects. Each project was saved and reopened. All 40 operations retained their paths. Re-exported CLSF files matched their initial exports byte for byte. No operation reported a gouge in its generation check. These results apply to the recorded tool definitions and the simulated geometry.
+CAMBench Open v0.2 replayed the cutter positions exported from six Siemens NX 2206 projects. The revised projects passed all 234 sampled regions at both densities, up from 223. The scoring code, thresholds and references stayed fixed. These in-house runs were developed with feedback from the evaluator and were kept off the public leaderboard.
 
-| Task | Operations | Motion records | Regions passed | Score | Denser sample set |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| CAM-006 | 6 | 11,960 | 11/11 | 99.9972 | 99.9976 |
-| CAM-032 | 7 | 880 | 161/161 | 100.0000 | 100.0000 |
-| CAM-041 | 6 | 51,232 | 15/20 | 85.0534 | 85.0267 |
-| CAM-042 | 9 | 62,990 | 15/16 | 96.6578 | 96.6582 |
-| CAM-045 | 7 | 66,220 | 15/20 | 84.2289 | 84.2342 |
-| CAM-047 | 5 | 6,884 | 6/6 | 99.9959 | 99.9961 |
+| Task | Operations | Motion records | Regions before → after | Original score | Revised score | Denser sample set |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CAM-006 | 6 | 11,960 | 11 → 11 of 11 | 99.9972 | 99.9972 | 99.9976 |
+| CAM-032 | 7 | 880 | 161 → 161 of 161 | 100.0000 | 100.0000 | 100.0000 |
+| CAM-041 | 16 | 67,668 | 15 → 20 of 20 | 85.0534 | 99.8802 | 99.8889 |
+| CAM-042 | 11 | 63,470 | 15 → 16 of 16 | 96.6578 | 99.9646 | 99.9629 |
+| CAM-045 | 14 | 72,595 | 15 → 20 of 20 | 84.2289 | 99.9728 | 99.9711 |
+| CAM-047 | 5 | 6,884 | 6 → 6 of 6 | 99.9959 | 99.9959 | 99.9961 |
 
-These runs are development checks. Their six-task average is 94.3222. Under the [ten-task protocol](../PROTOCOL.md), omitting four tasks gives 56.5933. Neither figure is a ranking for an independent agent.
+The arithmetic mean over these six individual runs rose from 94.3222 to 99.96845. The [ten-task protocol](../PROTOCOL.md) assigns zero to each omitted task. A combined submission therefore scores 59.9810. The development scores describe these particular exports and cannot predict the performance of an independent agent.
 
-## Observations
+## What changed
 
-- **CAM-006**. An outer profiling operation cleared side stock that affected the ends of the crossed channels. A smaller groove cutter alone had little effect. The nominal holes reach the rear face, with allowance remaining in the blank.
-- **CAM-032**. The 160 hole cycles correspond to 153 distinct centers and seven intentional counterbore overlaps. The checks found no missing or duplicate centers. The blind cycles leave about 0.005 mm of programmed depth margin. The score does not certify H7 or K7 fits.
-- **CAM-041**. The hole groups passed. All four curved opening regions and the arm profile were below threshold. Planar floor checks alone would miss incomplete transitions.
-- **CAM-042**. Three fixed directions cover the main opening and orthogonal flange features. The flange reached 94.63% removal coverage and 78.86% witness coverage. A previous overlong profile path was rejected for holder contact.
-- **CAM-045**. All five rib regions missed the thresholds. These broad regions include material outside flat pocket floors. Further subdivision could distinguish leftover side stock from corner access. The end ring's 10 mm bore was included as a separate operation even though this revision does not score it.
-- **CAM-047**. The tilted holes follow the 5° axis relative to Z. Drilling vertically through 4 mm would displace the exit by about 0.35 mm. A ball-end finishing pass improved edge coverage.
+- **CAM-041** used four additional side orientations to reach the narrow walls of the curved openings. A final ball-end pass finished four shallow internal blends. A separate check weighted normal-offset samples by STEP face area. About 7.169 mm² of equivalent surface area remained unreached across the part. This estimate describes sample coverage, not residual volume.
+- **CAM-042** gained two ball-end passes for the 0.5 mm × 45° flange chamfers. Flange removal coverage rose from 94.63% to 99.77% and near-surface coverage from 78.86% to 98.51%. Three paths were regenerated with a longer cutting edge. Rigidity needs separate verification.
+- **CAM-045** gained six connection holes, rib transitions, back pockets and ring-seat finishing. An earlier path passed at standard density but failed the denser check when rapid motion crossed remaining stock. The revised approach passed both checks. On a separate 0.05 mm grid, the largest residual footprint measured 0.015 mm² on the triangular floors and 0.022 mm² on the ring seats.
 
-## Data integrity
+## Unchanged controls
 
-The original exports contain 200,166 positions. For the combined test archive, 251 intermediate points were removed only where both adjacent motions had matching modes, tools and axes and continued along the exact same line in the same direction. All start records and direction changes were retained. The resulting 199,915 records meet the submission limit. Replaying the compact and full versions gave identical task scores, region counts, cutting distances and rapid distances at report precision. The largest operation-level difference between sampled and native total distance was 0.0447%.
+- **CAM-006** used an outer profile pass to clear stock at the ends of crossed grooves. Stock remains beyond the rear nominal face.
+- **CAM-032** includes 160 hole cycles at 153 centers, with seven concentric counterbores. The blind cycles leave about 0.005 mm of programmed depth margin. Fits need independent inspection.
+- **CAM-047** uses the specified 5° tilt. A vertical hole through 4 mm would displace the exit by about 0.35 mm.
 
-The largest observed change between the reference densities was 0.0267 points. Sampling can miss local deviations. The setup changes assume valid part registration. Physical fixtures, holder assemblies, stock transfer between native NX setups, machine kinematics and drawing tolerances were not fully verified. No machine-ready NC files were generated.
+## Data integrity and limits
+
+All 59 operations were reopened in NX. Every re-exported CLSF file matched its initial export byte for byte. No operation reported gouging during generation. The native paths total 486.713 m. The largest operation-level difference between native and individually sampled path length was 0.0594%.
+
+The individual exports contain 223,457 records. To fit the combined ZIP limit, the same CAM-042 arcs and helices were linearized with a 0.013 mm chord deviation target instead of 0.004 mm. This reduced the archive to 199,926 records. The change shortened the sampled cutting distance by 7.5346 mm across the 122 m path. The rapid distance and every region verdict stayed the same. CAM-042 scored 99.9643 in this archive. The denser replay of the combined ZIP scored 59.9815 over ten tasks.
+
+A region passes at the [published thresholds](REPLAY.md). Some material can remain between samples. Real fixtures, holder assemblies, native stock transfer between setups, machine kinematics and drawing tolerances were not fully verified. The runs produced no machine-ready NC files.
