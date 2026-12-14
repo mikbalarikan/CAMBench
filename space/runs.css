@@ -37,3 +37,10 @@
 .run-table details small{margin:.4rem 0}
 .run-table .coverage{font-variant-numeric:tabular-nums;white-space:nowrap}
 #runs .run-limit,#runs .run-count{color:var(--silver);font-size:13px}
+
+.suite-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:15px 0 22px}
+.suite-picker button{font:600 14px "Segoe UI",sans-serif;border:1px solid var(--steel);border-radius:6px;background:var(--base);color:var(--silver);padding:7px 13px}
+.suite-picker button[aria-pressed=true]{background:#103845;color:#87edff;border-color:var(--cyan)}
+.suite-picker .textlink{margin-left:auto}.suite-picker>div{flex:1}
+@media(max-width:900px){nav{gap:13px}nav .method{display:none}}
+@media(max-width:550px){.suite-picker .textlink{margin:6px 0;width:100%}.suite-picker>div{flex:0 0 100%}.suite-picker button{padding:6px 9px;font-size:13px}nav .gh{display:none}.bar{gap:9px}nav{gap:10px}}

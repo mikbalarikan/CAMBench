@@ -16,3 +16,15 @@
 !tools/
 !tools/fetch_assets.py
 !tools/assets.json
+
+!space/compare.html
+!space/compare.js
+!space/compare.css
+!space/path.js
+
+!space/assets/
+!space/assets/*
+!space/catalog.js
+!space/licenses/
+!space/licenses/*
+!space/SOURCES.md

@@ -11,16 +11,24 @@ from . import geometry as geo
 from .validation import TASK_MOVES
 
 # Deterministic CPU and memory bounds in addition to worker-level isolation.
-MAX_WORK = 400_000_000
+MAX_WORK = 1_200_000_000
 MAX_SAMPLES = 1_000_000
 MAX_INDEXED_SAMPLES = 12_000_000
 COS_LIMIT = cos(radians(1.0))
 VOLUME_GOAL = 0.98
 WITNESS_GOAL = 0.95
-# Derived from setup_1.z in the ten CAMBench development tasks.
+# Signed one-based coordinate axes from the published first setups.
 FIRST_AXIS = {
-    "CAM-001": 1, "CAM-006": 1, "CAM-009": 2, "CAM-013": 0, "CAM-032": 0,
-    "CAM-041": 1, "CAM-042": 0, "CAM-045": 1, "CAM-047": 2, "CAM-050": 2,
+    "CAM-001": 2, "CAM-002": 3, "CAM-003": 3, "CAM-004": 3, "CAM-005": 1,
+    "CAM-006": 2, "CAM-007": 2, "CAM-008": 2, "CAM-009": 3, "CAM-010": -3,
+    "CAM-011": 3, "CAM-012": 1, "CAM-013": 1, "CAM-014": -1, "CAM-015": 3,
+    "CAM-016": 3, "CAM-017": 3, "CAM-018": 3, "CAM-019": 2, "CAM-020": 3,
+    "CAM-021": 3, "CAM-022": 1, "CAM-023": 3, "CAM-024": 3, "CAM-025": 1,
+    "CAM-026": -1, "CAM-027": 3, "CAM-028": 3, "CAM-029": 1, "CAM-030": 1,
+    "CAM-031": 1, "CAM-032": 1, "CAM-033": 1, "CAM-034": 1, "CAM-035": 3,
+    "CAM-036": 1, "CAM-037": 2, "CAM-038": 2, "CAM-039": 3, "CAM-040": -2,
+    "CAM-041": 2, "CAM-042": 1, "CAM-043": 2, "CAM-044": 2, "CAM-045": 2,
+    "CAM-046": -2, "CAM-047": 3, "CAM-048": 3, "CAM-049": -3, "CAM-050": 3,
 }
 
 ERRORS = {
@@ -188,7 +196,8 @@ def evaluate(task_id, tools, moves, reference_dir, *, debug=False):
                 metrics["witness_xyz_mm"] = points[witness].round(5).tolist()
             return reject(ERRORS[code], start + segment + 1)
         if not first_contact and removed.any():
-            if task_id in FIRST_AXIS and frame[2, FIRST_AXIS[task_id]] < COS_LIMIT - 1e-12:
+            axis_id = FIRST_AXIS.get(task_id)
+            if axis_id and np.sign(axis_id) * frame[2, abs(axis_id) - 1] < COS_LIMIT - 1e-12:
                 return reject("First material contact uses the wrong setup axis.", start + 1)
             first_contact = True
 

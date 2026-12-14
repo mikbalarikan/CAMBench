@@ -16,7 +16,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from evaluator.validation import (SCHEMA, TASKS, TASK_MOVES, TOTAL_MOVES, ZIP_LIMIT,
+from evaluator.validation import (SCHEMA, TASKS, EXTENDED, TASK_MOVES, ZIP_LIMIT,
                                   DECODED_LIMIT, check, decode, iter_submission)
 from tools.nx_clsf import operation
 
@@ -62,7 +62,7 @@ def encode(obj):
 
 
 def convert(data):
-    check(data["id"] in TASKS and data["units"] == "mm" and data["frame"] == "absolute STEP XYZ",
+    check(data["id"] in EXTENDED and data["units"] == "mm" and data["frame"] == "absolute STEP XYZ",
           "Expected a CAMBench task in absolute STEP XYZ, mm.")
     ops = data["operations"]
     check(isinstance(ops, list) and 1 <= len(ops) <= 512, "Expected 1 to 512 operations.")
@@ -90,7 +90,8 @@ def convert(data):
     return encode(tools), lines.getvalue(), count
 
 
-def build(inputs, agent, backend, assisted, complete=False):
+def build(inputs, agent, backend, assisted, complete=False, extended=False):
+    expected = EXTENDED if extended else TASKS
     output = BytesIO()
     total = expanded = 0
     tasks = {}
@@ -103,20 +104,22 @@ def build(inputs, agent, backend, assisted, complete=False):
         check(output.tell() <= ZIP_LIMIT, "ZIP too large.")
 
     with ZipFile(output, "w") as archive:
-        add("meta.json", encode(dict(version=SCHEMA, agent=agent, backend=backend, human_in_loop=assisted)))
+        add("meta.json", encode(dict(version=SCHEMA, agent=agent, backend=backend, human_in_loop=assisted,
+                                     **({"suite": "extended"} if extended else {}))))
         for data in inputs:
             task = data["id"]
+            check(task in expected, "Use --extended for the 50-task set.")
             check(task not in tasks, f"Duplicate task: {task}")
             tools, motion, count = convert(data)
             total += count
-            check(total <= TOTAL_MOVES, "Total move limit exceeded.")
+            check(total <= len(expected) * TASK_MOVES, "Total move limit exceeded.")
             add(task + "/tools.json", tools)
             add(task + "/motion.jsonl", motion)
             tasks[task] = dict(moves=count, operations=len(data["operations"]),
                                sha256_motion=sha256(motion).hexdigest())
             del data, tools, motion
     if complete:
-        check(set(tasks) == set(TASKS), "Missing tasks: " + ", ".join(sorted(set(TASKS)-set(tasks))))
+        check(set(tasks) == set(expected), "Missing tasks: " + ", ".join(sorted(set(expected)-set(tasks))))
     data = output.getvalue()
     for record in iter_submission(data):
         del record  # Release one task before parsing the next.
@@ -147,7 +150,7 @@ def prepare(part, runner, dest):
     rows = decode((dest / "capture.json").read_bytes())
     template = {row["tool"]: {"stickout_mm": None, "holder_diameter_mm": None} for row in rows}
     candidate = part.resolve().parent.name
-    settings = dict(id=candidate if candidate in TASKS else None, chord_mm=.004, tools=template)
+    settings = dict(id=candidate if candidate in EXTENDED else None, chord_mm=.004, tools=template)
     (dest / "assembly.json").write_text(json.dumps(settings, indent=2), encoding="utf8")
     print(f"Check ID and fill the tool dimensions in {dest / 'assembly.json'}")
 
@@ -162,7 +165,8 @@ def main():
     parser.add_argument("--backend")
     parser.add_argument("--mode", choices=["assisted", "autonomous"])
     parser.add_argument("--runner", type=Path)
-    parser.add_argument("--complete", action="store_true", help="Require all ten task IDs")
+    parser.add_argument("--extended", action="store_true", help="Score against all 50 tasks")
+    parser.add_argument("--complete", action="store_true", help="Require all IDs in the chosen suite")
     args = parser.parse_args()
     try:
         if args.prepare:
@@ -171,7 +175,7 @@ def main():
             return
         check(args.agent and args.backend and args.mode, "Set --agent, --backend and --mode.")
         check(args.output.suffix.lower() == ".zip" and not args.output.exists(), "Choose a new .zip path.")
-        data, report = build(sources(args), args.agent, args.backend, args.mode == "assisted", args.complete)
+        data, report = build(sources(args), args.agent, args.backend, args.mode == "assisted", args.complete, args.extended)
         with args.output.open("xb") as out:
             out.write(data)
         print(json.dumps(report, indent=2))

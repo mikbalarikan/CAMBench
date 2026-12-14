@@ -1,14 +1,16 @@
-# CAMBench Open · Replay v0.2
+# CAMBench Open · Replay v0.3.0
 
 The evaluator checks the ordered tool motions described in [Submission](SUBMISSION.md). It replays the same initial blank for every participant. Each task has a fixed set of stock samples and target features. A higher score means the submitted geometry removed more of the requested material while passing the sampled collision checks.
 
 **Use this score for simulation and comparison only.** A passing path can still leave stock or cause a collision between samples. Setup transitions, fixtures, machine limits, feeds, cutting forces, tool deflection and the fit of the declared tool assembly on a real machine remain outside this model. The score cannot certify a finished part or authorize machine operation.
 
+Core uses a shared set of stock points for collision detection across both sensitivity runs. The active scoring mask determines coverage. Extended adds sampled outer faces, profile regions and detected bores. See [validation scope](V03.md).
+
 ## From motion to swept volume
 
 1. Convert each tool position to the supplied STEP frame, in millimetres. The tool axis points from the tip to the holder. Every segment is a straight translation at a fixed orientation. The destination record sets its mode.
 2. Open an operation with `start`. Keep the tool ID and axis vector constant until the next operation. Put both the first and last tip of each block on or above the support plane of the **original** stock box along the tool axis. For unit axis **a**, admissible tips **p** satisfy **a** · **p** ≥ max(**a** · **corner**) over the eight box corners. For example, a +Z block must retract to at least the original top Z. There is no implied cutting or travel between separate blocks.
-3. Use the specified first setup for the first block that actually removes a stock sample. Air moves cannot satisfy this check. Every block must align with a permitted direction within 1°. All ten development tasks allow ±X, ±Y and ±Z. CAM-047 also allows the two opposite directions on the line through `[0, -0.08715574, 0.99619470]`. The service checks tool direction. Participants handle the transform from their setup origin and local X axis.
+3. Use the specified first setup for the first block that actually removes a stock sample. Air moves cannot satisfy this check. Every block must align with a permitted direction within 1°. All 50 tasks allow ±X, ±Y and ±Z. CAM-047 also allows the two opposite directions on the line through `[0, -0.08715574, 0.99619470]`. For the 40 additions the reference also permits indexed directions extracted from internal cylindrical faces. Initial contact follows the signed task Z direction. The service checks tool direction. Participants handle the transform from their setup origin and local X axis.
 4. For each fixed direction, rotate the stock into a local frame whose +Z points along the axis. A spatial grid narrows the candidate samples for every segment. For each candidate, clip the segment by the axial extent of the tool component and minimize a quadratic distance inequality over that time interval. This tests the entire segment, including ramps and plunges, without a fixed time step.
 5. Mark each sample removed at most once. Preserve that state across operations and orientations. Recutting an empty region earns no extra credit. A rapid can retrace a previously cleared path.
 
@@ -47,7 +49,7 @@ task score = 45 × fraction of complete regions
            + 20 × mean R
 ```
 
-Fractions range from zero to one. The evaluator rounds only the final task score to four decimal places. The ten-task aggregate includes zeros for missing tasks. Motion length and block count are reported separately. Only regions included in the task mask contribute to the score. Unscored residual material can still block access. Inspect the full stock and compare the task drawing before drawing conclusions from a high score.
+Fractions range from zero to one. The evaluator rounds only the final task score to four decimal places. The 10- or 50-task aggregate includes zeros for missing tasks. Motion length and block count are reported separately. Only regions included in the task mask contribute to the score. Unscored residual material can still block access. Inspect the full stock and compare the task drawing before drawing conclusions from a high score.
 
 ## Reproducibility checks
 
@@ -79,4 +81,4 @@ Both sample sets rejected a displaced slot, a rapid into fresh stock and two ove
 
 Call `evaluator.replay.evaluate(task_id, tools, moves, reference_dir)` only with validated motion and a trusted reference directory. The evaluator reads one `CAM-NNN.npz` without pickle, containing `points[N,3]`, `stock[2,3]` (min and max corners), integer `role[N]`, zero-based integer `region[N]` and optional `axes[K,3]` and `names[R]`. The private references belong outside the public repository. Job state is local to each evaluation.
 
-In addition to the submission limits, each task can index at most 1,000,000 stock samples and 12,000,000 sample–orientation pairs. The deterministic work allowance is 400,000,000 units per task. Each visited rectangular grid range costs four units per candidate cell, plus one per sample in a cell that passes spatial pruning. Very long diagonal moves, large holders and dense low-clearance paths may exhaust the allowance. The service also applies independent resource limits.
+In addition to the submission limits, each task can index at most 1,000,000 stock samples and 12,000,000 sample–orientation pairs. The deterministic work allowance is 1,200,000,000 units per task. Each visited rectangular grid range costs four units per candidate cell, plus one per sample in a cell that passes spatial pruning. Very long diagonal moves, large holders and dense low-clearance paths may exhaust the allowance. The service also applies independent resource limits.

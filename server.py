@@ -23,7 +23,7 @@ import threading
 import time
 from urllib.parse import urlencode, urlsplit
 
-from evaluator.validation import (TASKS, VERSION, SCHEMA, ZIP_LIMIT, DECODED_LIMIT, TASK_MOVES,
+from evaluator.validation import (TASKS, EXTENDED, suite, VERSION, SCHEMA, ZIP_LIMIT, DECODED_LIMIT, TASK_MOVES,
                                   TOTAL_MOVES, Invalid, iter_submission, parse)
 
 ROOT = Path(__file__).resolve().parent
@@ -41,10 +41,10 @@ def _worker(directory):
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT-5, TIMEOUT))
     from evaluator.replay import evaluate
-    results = {tid: {"score": 0, "status": "missing"} for tid in TASKS}
     try:
         stream = iter_submission(sys.stdin.buffer.read(ZIP_LIMIT + 1))
-        next(stream)
+        tasks = suite(next(stream))
+        results = {tid: {"score": 0, "status": "missing"} for tid in tasks}
         for tid, (tools, moves) in stream:
             row = evaluate(tid, tools, moves, directory)
             del tools, moves
@@ -56,7 +56,7 @@ def _worker(directory):
     except Invalid as exc:
         return {"status": "invalid", "error": str(exc)}
     return {"status": "done", "tasks": results, "score": round(
-        math.fsum(r["score"] for r in results.values()) / len(TASKS), 4
+        math.fsum(r["score"] for r in results.values()) / len(tasks), 4
     )}
 
 
@@ -198,7 +198,8 @@ class Store:
                 if count >= 3:
                     return False
             db.execute("""INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,'queued',NULL,NULL)""",
-                       (job_id, owner, now, self.revision, ranked, meta["agent"], meta["backend"], meta["human_in_loop"]))
+                       (job_id, owner, now, self.revision + (":50" if suite(meta) is EXTENDED else ""),
+                        ranked, meta["agent"], meta["backend"], meta["human_in_loop"]))
         self.persist()
         return True
 
@@ -217,15 +218,17 @@ class Store:
             row = db.execute("SELECT * FROM jobs WHERE id=? AND owner=?", (job_id, owner)).fetchone()
         if row:
             data = json.loads(row["report"]) if row["report"] else {"status": row["status"], "score": row["score"]}
-            return {**data, "id": job_id, "revision": row["revision"], "ranked": bool(row["ranked"])}
+            return {**data, "id": job_id, "revision": row["revision"], "ranked": bool(row["ranked"]),
+                    "human_in_loop": bool(row["assisted"])}
 
     @synchronized
-    def leaders(self):
+    def leaders(self, extended=False, assisted=None):
         with closing(self.connect()) as db:
             rows = db.execute("""SELECT agent,backend,assisted AS human_in_loop,score,created FROM (
               SELECT *,row_number() OVER(PARTITION BY owner,assisted ORDER BY score DESC,created,id) AS pos
-              FROM jobs WHERE revision=? AND ranked=1 AND status='done'
-            ) WHERE pos=1 ORDER BY score DESC,created LIMIT 100""", (self.revision,))
+              FROM jobs WHERE revision=? AND (? IS NULL OR assisted=?) AND ranked=1 AND status='done'
+            ) WHERE pos=1 ORDER BY score DESC,created LIMIT 100""",
+                              (self.revision + (":50" if extended else ""), assisted, assisted))
             return [{**dict(r), "human_in_loop": bool(r["human_in_loop"])} for r in rows]
 
 
@@ -256,7 +259,7 @@ def load_references(directory: Path):
         raise RuntimeError("Set a reference dataset, a full commit SHA, and a scoped HF_TOKEN.")
     pinned = directory / revision
     pinned.mkdir(parents=True, exist_ok=True, mode=0o700)
-    for tid in TASKS:
+    for tid in EXTENDED if os.getenv("CAMBENCH_EXTENDED") == "1" else TASKS:
         dest = pinned / (tid + ".npz")
         url = f"https://huggingface.co/datasets/{dataset}/resolve/{revision}/{tid}.npz"
         with requests.get(url, headers={"Authorization": "Bearer " + token}, stream=True, timeout=60) as res:
@@ -294,10 +297,12 @@ def create_app(*, runner=run_replay):
                       PERMANENT_SESSION_LIFETIME=timedelta(hours=4),
                       TRUSTED_HOSTS=[urlsplit(origin).hostname] if ranked else ["127.0.0.1", "localhost", "::1"])
     refs = load_references(refs)
+    if (refs / "v03").is_dir():
+        refs = refs / "v03"
     callback = origin + "/login/callback"
-    available = [tid for tid in TASKS if (refs / (tid + ".npz")).is_file()]
+    available = [tid for tid in EXTENDED if (refs / (tid + ".npz")).is_file()]
     if ranked and runner is run_replay:
-        if len(available) != len(TASKS):
+        if not set(TASKS).issubset(available):
             raise RuntimeError("All ten reference files are required in ranked mode.")
         from evaluator.replay import _reference
         for tid in available:
@@ -419,15 +424,26 @@ def create_app(*, runner=run_replay):
     def status():
         return {"version": VERSION, "schema": SCHEMA,
                 "limits": {"task_moves": TASK_MOVES, "total_moves": TOTAL_MOVES,
-                           "zip_bytes": ZIP_LIMIT, "expanded_bytes": DECODED_LIMIT},
+                           "zip_bytes": 24 * 1024**2, "expanded_bytes": 96 * 1024**2,
+                           "extended_moves": len(EXTENDED) * TASK_MOVES,
+                           "extended_zip_bytes": ZIP_LIMIT, "extended_expanded_bytes": DECODED_LIMIT},
                 "mode": mode, "revision": revision, "ready_tasks": available,
-                "staging": staging, "ready": not store.failed and len(available) == len(TASKS) and (ROOT/"evaluator/replay.py").is_file(),
+                "extended_ready": len(available) == len(EXTENDED) and not store.failed,
+                "staging": staging, "ready": not store.failed and set(TASKS).issubset(available) and (ROOT/"evaluator/replay.py").is_file(),
                 "authenticated": bool(identity()), "csrf": session.get("csrf") if ranked else None,
                 "waiting": jobs.qsize(), "origin": origin if ranked else ""}
 
     @app.get("/api/leaderboard")
     def leaderboard():
-        return {"mode": mode, "revision": revision, "entries": store.leaders() if ranked else []}
+        selected = request.args.get("suite", "core")
+        track = request.args.get("track", "all")
+        if selected not in ("core", "extended") or track not in ("all", "autonomous", "assisted"):
+            return {"error": "Invalid leaderboard selection."}, 400
+        assisted = None if track == "all" else track == "assisted"
+        extended = selected == "extended"
+        return {"mode": mode, "suite": selected, "track": track,
+                "revision": revision + (":50" if extended else ""),
+                "entries": store.leaders(extended, assisted) if ranked else []}
 
     @app.get("/api/jobs/<job_id>")
     def fetch_job(job_id):
@@ -436,7 +452,7 @@ def create_app(*, runner=run_replay):
 
     @app.errorhandler(413)
     def too_large(_):
-        return {"error": "Archive exceeds 24 MiB."}, 413
+        return {"error": "Archive exceeds 80 MiB."}, 413
 
     @app.post("/api/submit")
     def submit():
@@ -451,7 +467,7 @@ def create_app(*, runner=run_replay):
         try:
             blob = request.get_data(cache=False)
             meta, included = parse(blob, header_only=True)
-            if not set(included).issubset(available) or (ranked and len(available) != len(TASKS)):
+            if not set(included).issubset(available) or (ranked and not set(suite(meta)).issubset(available)):
                 return {"error": "Reference data unavailable for this run."}, 503
             job_id = secrets.token_hex(24)
             if not store.admit(identity(), ranked, meta, job_id):

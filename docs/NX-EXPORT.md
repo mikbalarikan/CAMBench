@@ -42,7 +42,9 @@ $parts = Get-ChildItem .\runs\CAM-*\cam.prt | Sort-Object FullName
 python tools/nx_export.py $parts.FullName --runner $nx --complete --agent "My agent" --backend "NX 2206" --mode assisted -o .\ten.zip
 ~~~
 
-You can mix saved projects, `capture.json` files and normalized motion files. Use `--complete` to require exactly the ten task IDs. The CLI reports per-task counts and SHA-256 digests. It refuses to overwrite a ZIP. Keep a capture only while the project, operation order and tool definitions match. Recapture after changes. Only the submission ZIP belongs on the [Runs page](https://mikbalarikan-cambench-open.hf.space/#runs).
+You can mix saved projects, `capture.json` files and normalized motion files. By default `--complete` requires exactly the Core 10 task IDs. Add `--extended` to select Extended 50 and set the corresponding metadata. Use `--extended --complete` to require all 50. Partial submissions score zero on missing tasks.
+
+When reusing tilted drill captures, rebuild the submission with v0.3.0. The CLSF converter retains nine decimal places during coordinate conversion to avoid artificial lateral drift. This change preserves the axial drill check. The CLI reports per-task counts and SHA-256 digests. It refuses to overwrite a ZIP. Keep a capture only while the project, operation order and tool definitions match. Recapture after changes. Only the submission ZIP belongs on the [Runs page](https://mikbalarikan-cambench-open.hf.space/#runs).
 
 ## Motion input for other journals
 

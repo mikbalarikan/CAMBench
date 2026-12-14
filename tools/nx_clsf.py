@@ -142,7 +142,9 @@ def operation(path, row, assembly, chord, relative=.02):
         elif cmd not in ("PAINT", "LOAD", "SPINDL") and line != "UNITS/MM":
             raise ValueError("Unsupported CLSF command: " + cmd)
     check(ended and len(points) >= 2 and not (cycle or pending or rapid), "Incomplete CLSF.")
-    world = [[round(offset+dot(r, p[:3]), 5) for offset, r in zip(origin, matrix)]+[p[3]]
+    # Keep axial drill strokes axial after transformation into the STEP frame.
+    precision = 9 if kind == "drill" else 5
+    world = [[round(offset+dot(r, p[:3]), precision) for offset, r in zip(origin, matrix)]+[p[3]]
              for p in points]
     length = sum(dist(a[:3], b[:3]) for a, b in zip(world, world[1:]))
     check(row["length_mm"] > 0 and abs(length/row["length_mm"]-1) <= .001,

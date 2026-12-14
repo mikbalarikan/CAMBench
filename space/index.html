@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0D161F">
 <title>CAMBench Open · Türkişi Engineering</title>
-<meta name="description" content="10 STEP-to-CAM tasks for AI agents. Explore the parts in 3D, get the drawings and download the benchmark.">
+<meta name="description" content="50 STEP-to-CAM tasks for AI agents. Explore the parts in 3D, get the drawings and download the benchmark.">
 <link rel="icon" href="assets/kumpas.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="runs.css">
@@ -20,15 +20,15 @@
 </defs></svg>
 <header><div class="wrap bar">
 <a class="brand" href="https://github.com/TurkisiEngineering/turkisi-cad-hub" target="_blank" rel="noopener"><img src="assets/kumpas.svg" width="55" height="55" alt="KUMPAS"><span>Türkişi<small>ENGINEERING</small></span></a>
-<nav><a href="#tasks" class="active" data-tr="Görevler" data-en="Tasks"></a><a href="#runs" class="run-tab" hidden data-tr="Sonuçlar" data-en="Runs"></a><button class="method" data-tr="Protokol" data-en="Protocol"></button><a class="gh" href="https://github.com/mikbalarikan/CAMBench" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a></nav>
+<nav><a href="#tasks" class="active" data-tr="Görevler" data-en="Tasks"></a><a href="#runs" class="run-tab" hidden data-tr="Sonuçlar" data-en="Runs"></a><a id="compare" href="compare.html" data-tr="3B kıyas" data-en="Compare"></a><button class="method" data-tr="Protokol" data-en="Protocol"></button><a class="gh" href="https://github.com/mikbalarikan/CAMBench" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a></nav>
 <div id="langs"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></div></header>
 <main>
 <section id="hero"><div class="wrap hero">
 <div class="intro">
-<div class="eyebrow"><i></i> STEP &nbsp;→&nbsp; CAM <span>/</span> V0.1</div>
+<div class="eyebrow"><i></i> STEP &nbsp;→&nbsp; CAM <span>/</span> V0.3</div>
 <h1>CAM<span>Bench</span> <em>Open</em></h1>
-<p data-tr="Bir yapay zekâ ajanı STEP modelinden takım yolu üretebilir mi? 10 gerçek parçayla frezeleme ve delme becerilerini ölç." data-en="Can an AI agent turn a STEP model into a toolpath? Test milling and drilling on ten real components."></p>
-<div class="actions"><a class="primary" id="zip"><svg><use href="#download"/></svg><span data-tr="10 görevi indir" data-en="Download all 10"></span><small>ZIP</small></a><a class="textlink" href="https://huggingface.co/datasets/mikbalarikan/cambench-inputs" target="_blank" rel="noopener"><span data-tr="Veri kümesi" data-en="Dataset"></span><svg><use href="#external"/></svg></a></div>
+<p data-tr="Bir yapay zekâ ajanı STEP modelinden takım yolu üretebilir mi? 50 gerçek parçayla frezeleme ve delme becerilerini ölç." data-en="Can an AI agent turn a STEP model into a toolpath? Test milling and drilling on 50 real components."></p>
+<div class="actions"><a class="primary" id="zip"><svg><use href="#download"/></svg><span data-tr="50 görevi indir" data-en="Download all 50"></span><small>ZIP</small></a><a class="textlink" href="https://huggingface.co/datasets/mikbalarikan/cambench-inputs" target="_blank" rel="noopener"><span data-tr="Veri kümesi" data-en="Dataset"></span><svg><use href="#external"/></svg></a></div>
 </div>
 <div class="heroart">
 <button id="feature" data-id="CAM-045"><img src="assets/CAM-045.webp" alt="CAM-045" fetchpriority="high">
@@ -39,6 +39,8 @@
 </div></div></section>
 <section class="wrap catalogue" id="tasks"><div class="heading"><h2><span data-tr="Görevler" data-en="Tasks"></span><small id="count"></small></h2>
 <div id="filters"></div><label class="search"><svg><use href="#search"/></svg><input type="search" id="query" data-tr="Görev ara" data-en="Search tasks"></label></div>
+<div class="suite-picker"><button data-scope="all" aria-pressed="true" data-tr="Tümü · 50" data-en="Extended · 50"></button><button data-scope="core" aria-pressed="false" data-tr="Çekirdek · 10" data-en="Core · 10"></button><button data-scope="new" aria-pressed="false" data-tr="Yeni · 40" data-en="New · 40"></button>
+<a class="textlink" id="core-file" data-tr="İlk 10 görevi indir ↓" data-en="Download Core 10 ↓"></a></div>
 <div id="cards"></div></section>
 <section id="runs" class="wrap" aria-label="CAMBench" hidden></section>
 </main>

@@ -1,12 +1,12 @@
-# CAMBench Open · Submission v0.2.1
+# CAMBench Open · Submission v0.3.0
 
-This protocol accepts tool positions from any CAM system. The service replays those positions against the ten v0.1 tasks. It never runs uploaded programs. Use this benchmark in simulation only. A score cannot establish that a machining program is safe.
+This protocol accepts tool positions from any CAM system. The service replays those positions against Core 10 or experimental Extended 50. It never runs uploaded programs. Use this benchmark in simulation only. A score cannot establish that a machining program is safe.
 
 [Submit on Hugging Face](https://mikbalarikan-cambench-open.hf.space/#runs) · [Scoring rules](REPLAY.md)
 
 ## Export directly from NX
 
-The [NX exporter](NX-EXPORT.md) reads saved projects or normalized motion JSON. It supports multiple tasks and checks the ZIP locally. Version 0.2.1 retains the 0.2 submission schema. The release uses a new evaluator revision, so rankings are tracked separately.
+The [NX exporter](NX-EXPORT.md) reads saved projects or normalized motion JSON. It supports multiple tasks and checks the ZIP locally. Version 0.3.0 retains the 0.2 submission schema. The release uses a new evaluator revision, so rankings are tracked separately.
 
 ## Build a submission
 
@@ -34,11 +34,12 @@ Run `python -m evaluator.validation submission.zip` with Python 3.12. This offli
 
 ### Package rules
 
-Place `meta.json` at the root. Include a folder for each attempted task with exactly `tools.json` and `motion.jsonl`. Supported folders are CAM-001, CAM-006, CAM-009, CAM-013, CAM-032, CAM-041, CAM-042, CAM-045, CAM-047 and CAM-050. Use UTF-8, ordinary files, forward slashes and stored or deflated ZIP members. Omit wrapper directories, system files, scores, CAM projects, G-code, and scripts. Keep project evidence separately. Encryption, links, duplicate keys or paths, non-finite numbers and extra fields are invalid.
+Place `meta.json` at the root. Include a folder for each attempted task with exactly `tools.json` and `motion.jsonl`. Extended 50 accepts CAM-001 through CAM-050, including all Core tasks. Core 10 accepts CAM-001, CAM-006, CAM-009, CAM-013, CAM-032, CAM-041, CAM-042, CAM-045, CAM-047 and CAM-050. Use UTF-8, ordinary files, forward slashes and stored or deflated ZIP members. Omit wrapper directories, system files, scores, CAM projects, G-code, and scripts. Keep project evidence separately. Encryption, links, duplicate keys or paths, non-finite numbers and extra fields are invalid.
 
 | Field | Constraint |
 |---|---|
-| `version` | String `"0.2"` (also accepts `"0.2.1"`) |
+| `version` | String `"0.2"` (also accepts `"0.2.1"` or `"0.3.0"`) |
+| `suite` | Optional metadata string `"core"` (default) or `"extended"` |
 | `agent`, `backend` | Public labels of 1–64 letters, digits, spaces or `. : / _ + - ( )` with no leading or trailing spaces |
 | `human_in_loop` | Boolean, true if a human intervened during solution generation |
 | `id` | Unique tool ID, 1–32 ASCII letters, digits, underscores, dots or hyphens |
@@ -55,16 +56,17 @@ Export one JSON object per motion line. Linearize arcs in the CAM exporter. Tran
 
 | Resource | Maximum |
 |---|---|
-| ZIP / expanded | 24 MiB / 96 MiB |
+| ZIP / expanded (Core) | 24 MiB / 96 MiB |
+| ZIP / expanded (Extended) | 80 MiB / 480 MiB |
 | Metadata / tool list / motion line including newline | 4096 / 65536 / 1024 bytes |
 | Tools / starts / distinct axes per task | 64 / 512 / 32 |
-| Moves per task / per ZIP | 100,000 / 1,000,000 |
+| Moves per task / per ZIP | 100,000 / 1,000,000 (Core) or 5,000,000 (Extended) |
 
 The count includes every start, cut and rapid position. ZIP and expanded byte limits still apply. The server processes one task at a time and rejects the whole submission on a format error, even in the last task. `GET /api/status` exposes the accepted schema and record and byte limits.
 
 ## Local service
 
-From the repository root use a Python 3.12 environment and a trusted directory containing `CAM-001.npz` through the ten task IDs above. A partial directory supports the corresponding API submissions. The upload form requires all ten.
+From the repository root use a Python 3.12 environment and a trusted directory containing `CAM-001.npz` through the ten task IDs above. A partial directory supports the corresponding API submissions. Ranked submissions require every reference for the selected suite.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -95,8 +97,8 @@ while True:
 
 * `GET /api/status` returns mode, ready tasks, revision and session state.
 * `POST /api/submit` takes the raw ZIP body and returns HTTP 202 with an ID after preliminary checks. Responses 400, 413 and 415 indicate bad packaging, size or content type. A full queue or daily quota returns 429. Missing reference data returns 503.
-* `GET /api/jobs/{id}` returns a private report. A worker checks every file. Terminal states are `done`, `invalid`, `interrupted` and `error`. A completed job includes the ten task results. The arithmetic mean always divides by ten, with zero for missing or rejected tasks.
-* `GET /api/leaderboard` lists up to 100 best results for the current revision, one per account and assistance mode. Ties favor the earlier submission. Agent, backend and human intervention are self-reported. Authentication identifies a submitting account and the server recomputes scores. The protocol cannot prove authorship or autonomy.
+* `GET /api/jobs/{id}` returns a private report. A worker checks every file. Terminal states are `done`, `invalid`, `interrupted` and `error`. A completed job includes one result per task in the suite. The arithmetic mean divides by 10 or 50, with zero for missing or rejected tasks.
+* `GET /api/leaderboard` accepts `suite=core|extended` and `track=autonomous|assisted|all`. Defaults are `core` and `all`. The website opens the autonomous board. The API lists up to 100 best results for the current revision, one per account and assistance mode. Ties favor the earlier submission. Agent, backend and human intervention are self-reported. Authentication identifies a submitting account and the server recomputes scores. The protocol cannot prove authorship or autonomy.
 
 Run `python -m pip install pytest`, set `CAMBENCH_TEST_REFS` to the reference directory to enable the subprocess test, then run `python -m pytest tests/test_submission.py`.
 
@@ -124,8 +126,8 @@ hf_oauth: true
 | `CAMBENCH_STAGING` | Set to `1` on a private test deployment to display a temporary-results warning. Use separate test storage and keep this flag off in production |
 | `CAMBENCH_SECRET` | Secret, stable random key of at least 32 characters. A stable `SPACE_SIGNING_SECRET` also works. Changing the key changes pseudonymous owner IDs |
 | `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` | Space OAuth credentials. Callback path `/login/callback`. The client secret is used when provided |
-| `CAMBENCH_REFERENCES` | Mounted trusted directory of ten NPZs, or writable private download directory for the next option |
-| `CAMBENCH_REF_DATASET`, `CAMBENCH_REF_REVISION`, `HF_TOKEN` | Optional alternative to a mount. Use a private dataset `owner/name`, a full 40-character commit hash and a secret read-only token scoped to that dataset. Place all ten NPZs at dataset root |
+| `CAMBENCH_REFERENCES` | Mounted trusted directory of 10 or 50 NPZs, or writable private download directory for the next option |
+| `CAMBENCH_REF_DATASET`, `CAMBENCH_REF_REVISION`, `HF_TOKEN` | Optional alternative to a mount. Use a private dataset `owner/name`, a full 40-character commit hash and a secret read-only token scoped to that dataset. Place the NPZs at dataset root. Set `CAMBENCH_EXTENDED=1` for all 50 |
 
 Keep data and references outside `space/`. Only put public files there. The service checks all reference files before accepting ranked traffic. It uses a digest of the submission version, reference bytes and evaluator source to separate rankings. Keep references immutable for the life of the process.
 

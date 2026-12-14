@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAMBench Open · 3D</title><link rel="stylesheet" href="compare.css"><link rel="icon" href="assets/kumpas.svg"></head>
+<body><header><a id="home" href="/" class="brand">CAMBench <i>Open</i></a><span>v0.3 &nbsp; / &nbsp; STEP + CAM</span>
+<a id="back" class="push" href="./" data-tr="Görevler" data-en="Tasks"></a><a id="language" href="?lang=tr">TR</a></header>
+<main><div class="lead"><div><small data-tr="YEREL İNCELEME" data-en="LOCAL REVIEW"></small>
+<h1 data-tr="3B takım yolu karşılaştırması" data-en="Compare toolpaths in 3D"></h1></div></div>
+<p data-tr="Bir parça seçin. Aynı görev için bir veya iki CAMBench hareket ZIP’i açın. Dosyalar tarayıcıda kalır. Bu ekran puan hesaplamaz ve sıralamaya veri göndermez." data-en="Pick a part. Open one or two CAMBench motion ZIPs for that task. Your files stay in this browser. This page does not score runs or publish entries."></p>
+<div class="cols"><aside><label for="task" data-tr="Parça" data-en="Part"></label><select id="task"></select>
+<div class="slot"><label><span data-tr="A · Hareket ZIP’i" data-en="A · Motion ZIP"></span><input type="file" id="a" accept=".zip"></label><output id="aa"></output></div>
+<div class="slot"><label><span data-tr="B · Hareket ZIP’i" data-en="B · Motion ZIP"></span><input type="file" id="b" accept=".zip"></label><output id="bb"></output></div>
+<div class="slot"><label><span data-tr="Seçili koşunun raporu · isteğe bağlı" data-en="Active run report · optional"></span><input type="file" id="report" accept=".json"></label>
+<button id="jump" hidden data-tr="Ret kaydına git" data-en="Jump to rejection"></button><output id="info"></output><output id="err" role="alert"></output></div>
+<p data-tr="Gönderim ZIP’i kullanın. STEP girdi arşivi takım yolu içermez. Raporun doğru koşuya ait olduğunu kontrol edin." data-en="Use submission ZIPs. Input archives contain no motion. Check that each report belongs to its selected run."></p></aside>
+<article><div class="switchbar"><div class="seg"><button id="A" aria-pressed="true">A</button><button id="B" aria-pressed="false">B</button></div><select id="op" aria-label="Operation"></select></div>
+<div class="viewer"><canvas tabindex="0" id="view" aria-label="3D STEP"></canvas><img id="fallback" alt="STEP" hidden>
+<div class="tools"><button id="hide" aria-pressed="true" data-tr="Yol" data-en="Path"></button><button id="minus">−</button><button id="plus">+</button><button id="reset" data-tr="Sıfırla" data-en="Reset"></button></div>
+<div id="nameplate"></div><div class="legend"><span class="cut" data-tr="İlerleme" data-en="Feed"></span><span class="rapid" data-tr="Hızlı" data-en="Rapid"></span><span hidden id="flag" data-tr="Ret kaydı" data-en="Rejected"></span></div></div>
+<div class="play"><button id="play">▶</button><input id="line" type="range" min="1" value="1" max="1" aria-label="Record"><span id="counter"></span></div>
+<div id="position"></div><p class="foot" data-tr="Sürükleyerek döndürün. Tekerlekle yakınlaşın. Renkli çizgiler takım ucunun izidir. Gösterim kayıt sırasını izler. Fiziksel süre, tezgâh hareketi ve kalan stok simüle edilmez." data-en="Drag to rotate and scroll to zoom. Lines show tip motion in record order. This view does not simulate elapsed time, machine motion or remaining stock."></p>
+</article></div><div class="bottom"><a id="runs" href="./#runs" data-tr="Sonuçlar ve sıralama" data-en="Runs and rankings"></a>
+<a href="https://github.com/mikbalarikan/CAMBench/blob/main/docs/NX-EXPORT.md" data-tr="NX dışa aktarıcı ↗" data-en="NX exporter ↗"></a></div></main>
+<script src="catalog.js"></script><script src="path.js"></script><script src="compare.js"></script></body></html>

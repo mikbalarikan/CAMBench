@@ -1,4 +1,4 @@
-"""Restore the pinned Space's display assets next to the web source using Python 3.10+."""
+"""Restore the pinned dataset's display assets next to the web source using Python 3.10+."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
@@ -6,8 +6,8 @@ import json
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://huggingface.co/spaces/mikbalarikan/cambench-open/resolve/"
-RELEASE = "49c107332393322b526344ee442ca4adb2db8ce2"
+BASE = "https://huggingface.co/datasets/mikbalarikan/cambench-inputs/resolve/"
+RELEASE = "a71b2450addb8c2dda0062b2255d2196fd16fa3c"
 
 
 def fetch(entry):
@@ -17,8 +17,17 @@ def fetch(entry):
         if sha256(location.read_bytes()).hexdigest() == checksum:
             return
         raise ValueError(f"Refusing to overwrite changed file {location}")
-    with urlopen(BASE + RELEASE + "/" + name, timeout=90) as response:
-        content = response.read()
+    source = "display/" + name.split("/")[-1] if name.startswith("assets/") or name == "catalog.js" else name
+    for attempt in range(4):
+        try:
+            with urlopen(BASE + RELEASE + "/" + source, timeout=90) as response:
+                content = response.read()
+            break
+        except OSError:
+            if attempt == 3:
+                raise
+            import time
+            time.sleep(2 ** attempt)
     if sha256(content).hexdigest() != checksum:
         raise ValueError(f"Unexpected content for {name}")
     location.parent.mkdir(parents=True, exist_ok=True)

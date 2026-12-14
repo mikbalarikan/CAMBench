@@ -1,4 +1,4 @@
-"""Verify CAMBench v0.1 archive integrity and task structure without extracting files."""
+"""Verify CAMBench Core 10 or Extended 50 archive integrity and task structure without extracting files."""
 import argparse
 from collections import Counter
 import hashlib
@@ -20,13 +20,15 @@ def check(path):
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1048576), b""):
             digest.update(chunk)
-    require(digest.hexdigest() == EXPECTED, "Checksum mismatch. Expected the original v0.1 ZIP.")
+    extended = digest.hexdigest() == "089442ec52921b9ac0d20599100fa428ae161790c9171d2970c30dadafd37288"
+    require(extended or digest.hexdigest() == EXPECTED, "Checksum mismatch. Use an original input archive.")
+    ids = range(1, 51) if extended else IDS
     with zipfile.ZipFile(path) as archive:
         require(archive.testzip() is None, "CRC failure.")
         tasks = json.loads(archive.read("tasks.json"))
-        require([t["id"] for t in tasks] == [f"CAM-{n:03}" for n in IDS], "Unexpected tasks.")
+        require([t["id"] for t in tasks] == [f"CAM-{n:03}" for n in ids], "Unexpected tasks.")
         levels = Counter(t["difficulty"] for t in tasks)
-        require(levels == {"easy": 3, "medium": 4, "hard": 3}, "Unexpected difficulty counts.")
+        require(levels == ({"easy": 10, "medium": 22, "hard": 18} if extended else {"easy": 3, "medium": 4, "hard": 3}), "Unexpected difficulty counts.")
         for row in tasks:
             task = json.loads(archive.read(row["task"]))
             identity = row["id"]
@@ -40,7 +42,7 @@ def check(path):
                 prompt = archive.read(f"{identity}/prompt.{lang}.txt").decode("utf8")
                 require(prompt.splitlines() == task["prompt_" + lang].splitlines(), f"{identity} {lang} prompt mismatch")
             print(f"OK  {identity}  {task['title']}")
-    print("10 tasks checked. This verifies the input release only.")
+    print(f"{len(ids)} tasks checked. This verifies the input release only.")
 
 
 if __name__ == "__main__":
