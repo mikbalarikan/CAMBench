@@ -1,0 +1,10 @@
+space/assets/
+space/catalog.js
+space/licenses/
+space/SOURCES.md
+__pycache__/
+*.zip
+*.step
+*.stp
+*.prt
+.env

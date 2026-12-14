@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D161F">
+<title>CAMBench Open · Türkişi Engineering</title>
+<meta name="description" content="10 STEP-to-CAM tasks for AI agents. Explore the parts in 3D, get the drawings and download the benchmark.">
+<link rel="icon" href="assets/kumpas.svg">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2-9 5v10l9 5 9-5V7L12 2Zm0 20V12l9-5m-9 5L3 7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.5 11.5 0 0 0 8.35 23c.57.1.79-.24.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.32-1.28-1.67-1.28-1.67-1.04-.71.08-.7.08-.7 1.15.09 1.75 1.18 1.75 1.18 1.03 1.75 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.11-.29-.51-1.46.12-3.05 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .32.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<a class="brand" href="https://github.com/TurkisiEngineering/turkisi-cad-hub" target="_blank" rel="noopener"><img src="assets/kumpas.svg" width="55" height="55" alt="KUMPAS"><span>Türkişi<small>ENGINEERING</small></span></a>
+<nav><a href="#tasks" class="active" data-tr="Görevler" data-en="Tasks"></a><button class="method" data-tr="Protokol" data-en="Protocol"></button><a class="gh" href="https://github.com/mikbalarikan/CAMBench" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a></nav>
+<div id="langs"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></div></header>
+<main>
+<section id="hero"><div class="wrap hero">
+<div class="intro">
+<div class="eyebrow"><i></i> STEP &nbsp;→&nbsp; CAM <span>/</span> V0.1</div>
+<h1>CAM<span>Bench</span> <em>Open</em></h1>
+<p data-tr="Bir yapay zekâ ajanı STEP modelinden takım yolu üretebilir mi? 10 gerçek parçayla frezeleme ve delme becerilerini ölç." data-en="Can an AI agent turn a STEP model into a toolpath? Test milling and drilling on ten real components."></p>
+<div class="actions"><a class="primary" id="zip"><svg><use href="#download"/></svg><span data-tr="10 görevi indir" data-en="Download all 10"></span><small>ZIP</small></a><a class="textlink" href="https://huggingface.co/datasets/mikbalarikan/cambench-inputs" target="_blank" rel="noopener"><span data-tr="Veri kümesi" data-en="Dataset"></span><svg><use href="#external"/></svg></a></div>
+</div>
+<div class="heroart">
+<button id="feature" data-id="CAM-045"><img src="assets/CAM-045.webp" alt="CAM-045" fetchpriority="high">
+<svg viewBox="0 0 600 300" preserveAspectRatio="none"><path d="M29 66V25H225 M555 219h25v51H378" class="guide"/><path d="M373 166L439 35h99 M157 157l-59 72H34"/><circle cx="373" cy="166" r="4"/><circle cx="157" cy="157" r="4"/></svg>
+<span class="mat">Al 6061-T6</span><span class="ident">CAM-045</span>
+</button>
+<div class="scale"><span>252.0 mm</span></div>
+</div></div></section>
+<section class="wrap catalogue" id="tasks"><div class="heading"><h2><span data-tr="Görevler" data-en="Tasks"></span><small id="count"></small></h2>
+<div id="filters"></div><label class="search"><svg><use href="#search"/></svg><input type="search" id="query" data-tr="Görev ara" data-en="Search tasks"></label></div>
+<div id="cards"></div></section>
+</main>
+<footer><div class="wrap"><span>CAMBench Open &nbsp; / &nbsp; Türkişi Engineering</span><button class="method" data-tr="Değerlendirme protokolü" data-en="Evaluation protocol"></button><a target="_blank" rel="noopener" href="https://huggingface.co/spaces/mikbalarikan/recadbench-open">ReCADBench ↗</a></div></footer>
+<dialog id="detail"><div id="inside"></div></dialog>
+<script src="catalog.js"></script><script src="viewer.js"></script><script src="app.js"></script>
+</body></html>

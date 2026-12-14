@@ -1,0 +1,50 @@
+# CAMBench Open
+
+**Can an AI agent turn a STEP model into verified machining operations?**
+
+[Explore the gallery](https://huggingface.co/spaces/mikbalarikan/cambench-open) · [Get the dataset](https://huggingface.co/datasets/mikbalarikan/cambench-inputs) · [Download ZIP](https://huggingface.co/datasets/mikbalarikan/cambench-inputs/resolve/main/CAMBench-Open-v0.1.zip?download=true) · [Run protocol](PROTOCOL.md) · [Türkçe](#türkçe)
+
+[![CAM-045, a ribbed robot link from the NavBotHub D1 project](https://huggingface.co/spaces/mikbalarikan/cambench-open/resolve/main/assets/CAM-045.webp)](https://huggingface.co/spaces/mikbalarikan/cambench-open)
+
+CAMBench Open is a companion to [ReCADBench Open](https://huggingface.co/spaces/mikbalarikan/recadbench-open). ReCADBench starts with a scan. Here the agent receives the finished part and its stock, then creates toolpaths in a CAM system.
+
+**v0.1 • Public development set.** The ten tasks, bilingual prompts, 3D viewer and archive verifier are available. Run in your own CAM environment. Automatic motion replay, submissions and public ranking are pending.
+
+## Try one task
+
+1. Download the [original ZIP](https://huggingface.co/datasets/mikbalarikan/cambench-inputs/resolve/main/CAMBench-Open-v0.1.zip?download=true). Verify it using Python 3.10 or later and the standard library.
+2. Extract the archive. Give the agent the CAM-001 directory and its prompt.en.txt or prompt.tr.txt.
+3. Record the software, agent version, time budget and any human intervention. Keep the native CAM project and verification evidence in a separate run folder. Work in simulation.
+
+~~~sh
+python tools/check_inputs.py CAMBench-Open-v0.1.zip
+~~~
+
+| Level | Tasks | Main challenge |
+| --- | --- | --- |
+| Easy | CAM-001, 006, 009 | Slots, intersecting grooves and stepped bores |
+| Medium | CAM-013, 032, 041, 042 | Flips, hole patterns, thin arms and perpendicular setups |
+| Hard | CAM-045, 047, 050 | Ribs, angled holes and thin floors |
+
+## Where files live
+
+- **GitHub** hosts the gallery source, [evaluation proposal](PROTOCOL.md) and Python tools.
+- **[Hugging Face Dataset](https://huggingface.co/datasets/mikbalarikan/cambench-inputs)** hosts the task inputs, drawings, prompts, source references and versioned archive.
+- **[Hugging Face Space](https://huggingface.co/spaces/mikbalarikan/cambench-open)** serves the interactive gallery. The 3D views are display meshes. Use the STEP files for measurement.
+
+## Run the interface locally
+
+From a clone of this repository, restore the display assets from the pinned Space revision. The helper verifies the SHA-256 digest of each file. Start an HTTP server and visit [localhost](http://127.0.0.1:8000/). The download links use Hugging Face.
+
+~~~sh
+python tools/fetch_assets.py
+python -m http.server 8000 --bind 127.0.0.1 --directory space
+~~~
+
+## Türkçe
+
+[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Bu sürümde denemeler kendi CAM ortamınızda yapılır. Otomatik puanlama ve sonuç gönderimi henüz açık değildir.
+
+## Credits
+
+[Source revisions, licenses and notices](https://huggingface.co/datasets/mikbalarikan/cambench-inputs/blob/main/SOURCES.md) cover the original components from 4Pi-SMS, NavBotHub D1, JP01 and OpenPocket. The illustration above is derived from D1. [Türkişi Engineering](https://github.com/TurkisiEngineering/turkisi-cad-hub/tree/main/assets) supplies the Lacivert Çelik palette and KUMPAS identity.
