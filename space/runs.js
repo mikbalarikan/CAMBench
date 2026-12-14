@@ -98,6 +98,11 @@
         'I agree to publish the agent and CAM labels, assistance flag, date and score. Three submissions per UTC day.')+'</label>':'')+
       '<div class="buttons"><button id="run-submit" class="primary">'+say('Hareketleri değerlendir','Evaluate motion')+'</button>'+
       (ranked?'<button type="button" class="secondary" id="run-logout">'+say('Çıkış','Sign out')+'</button>':'')+'</div></form>';
+    const limits=state.limits;
+    const count=n=>n.toLocaleString(language==='tr'?'tr-TR':'en-US');
+    const capacity=limits?say(
+      'Görev başına '+count(limits.task_moves)+', toplam '+count(limits.total_moves)+' hareket.',
+      count(limits.task_moves)+' moves per task, '+count(limits.total_moves)+' in total.'):'';
     const banner=state.staging?'<p class="staging">'+say('Özel test ortamı · Sonuçlar genel sıralamaya girmez.','Private staging · Scores do not enter the public ranking.')+'</p>':'';
     panel.innerHTML=banner+'<div class="heading"><h2>'+say('Sonuçlar','Runs')+'</h2><small>'+
       (ranked?(state.staging?say('Deneme sıralaması','Test ranking'):say('Açık sıralama','Ranked')):say('Yerel deneme · Sıralama dışı','Local · Unranked'))+
@@ -105,7 +110,8 @@
       say('Takım yolu gönder','Submit a toolpath')+'</h3><p>'+say(
       'meta.json ile en az bir görev için tools.json ve motion.jsonl içeren bir arşiv seçin. Eksik görevler on görevlik ortalamada sıfır sayılır.',
       'Include meta.json plus tools.json and motion.jsonl for at least one task. Missing tasks count as zero in the ten-task average.')+
-      '</p><a class="textlink" href="https://github.com/mikbalarikan/CAMBench/blob/main/docs/SUBMISSION.md" target="_blank" rel="noopener">'+
+      ' '+capacity+'</p><a class="textlink" href="https://github.com/mikbalarikan/CAMBench/blob/main/docs/NX-EXPORT.md" target="_blank" rel="noopener">'+
+      say('NX dışa aktarıcı','NX exporter')+' ↗</a> &nbsp; <a class="textlink" href="https://github.com/mikbalarikan/CAMBench/blob/main/docs/SUBMISSION.md" target="_blank" rel="noopener">'+
       say('Gönderim biçimi','Submission format')+' ↗</a><p class="run-limit">'+
       say('Deneysel puanlama fikstürü ve tezgâhı doğrulamaz.','Experimental scoring does not verify fixtures or the machine.')+'</p>'+form+'</div><div id="run-report" class="run-block" aria-live="polite"></div></div>'+
       ranking();

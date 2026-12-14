@@ -23,7 +23,8 @@ import threading
 import time
 from urllib.parse import urlencode, urlsplit
 
-from evaluator.validation import TASKS, VERSION, ZIP_LIMIT, Invalid, parse
+from evaluator.validation import (TASKS, VERSION, SCHEMA, ZIP_LIMIT, DECODED_LIMIT, TASK_MOVES,
+                                  TOTAL_MOVES, Invalid, iter_submission, parse)
 
 ROOT = Path(__file__).resolve().parent
 HF = "https://huggingface.co/oauth/"
@@ -39,23 +40,21 @@ def _worker(directory):
         resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT-5, TIMEOUT))
+    from evaluator.replay import evaluate
+    results = {tid: {"score": 0, "status": "missing"} for tid in TASKS}
     try:
-        _, tasks = parse(sys.stdin.buffer.read(ZIP_LIMIT + 1))
+        stream = iter_submission(sys.stdin.buffer.read(ZIP_LIMIT + 1))
+        next(stream)
+        for tid, (tools, moves) in stream:
+            row = evaluate(tid, tools, moves, directory)
+            del tools, moves
+            if not (row["status"] in ("ok", "rejected") and 0 <= row["score"] <= 100):
+                raise ValueError("Invalid simulator result")
+            if row["status"] == "rejected":
+                row["score"] = 0
+            results[tid] = row
     except Invalid as exc:
         return {"status": "invalid", "error": str(exc)}
-    from evaluator.replay import evaluate
-    results = {}
-    for tid in TASKS:
-        if tid not in tasks:
-            results[tid] = {"score": 0, "status": "missing"}
-            continue
-        tools, moves = tasks[tid]
-        row = evaluate(tid, tools, moves, directory)
-        if not (row["status"] in ("ok", "rejected") and 0 <= row["score"] <= 100):
-            raise ValueError("Invalid simulator result")
-        if row["status"] == "rejected":
-            row["score"] = 0
-        results[tid] = row
     return {"status": "done", "tasks": results, "score": round(
         math.fsum(r["score"] for r in results.values()) / len(TASKS), 4
     )}
@@ -418,7 +417,10 @@ def create_app(*, runner=run_replay):
 
     @app.get("/api/status")
     def status():
-        return {"version": VERSION, "mode": mode, "revision": revision, "ready_tasks": available,
+        return {"version": VERSION, "schema": SCHEMA,
+                "limits": {"task_moves": TASK_MOVES, "total_moves": TOTAL_MOVES,
+                           "zip_bytes": ZIP_LIMIT, "expanded_bytes": DECODED_LIMIT},
+                "mode": mode, "revision": revision, "ready_tasks": available,
                 "staging": staging, "ready": not store.failed and len(available) == len(TASKS) and (ROOT/"evaluator/replay.py").is_file(),
                 "authenticated": bool(identity()), "csrf": session.get("csrf") if ranked else None,
                 "waiting": jobs.qsize(), "origin": origin if ranked else ""}

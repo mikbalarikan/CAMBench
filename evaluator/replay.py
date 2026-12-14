@@ -8,6 +8,7 @@ import re
 import numpy as np
 
 from . import geometry as geo
+from .validation import TASK_MOVES
 
 # Deterministic CPU and memory bounds in addition to worker-level isolation.
 MAX_WORK = 400_000_000
@@ -119,7 +120,7 @@ def evaluate(task_id, tools, moves, reference_dir, *, debug=False):
 
     if not moves or moves[0]["mode"] != "start":
         return reject("A starting point and cutting motion are required.")
-    if len(moves) > 75_000:
+    if len(moves) > TASK_MOVES:
         return reject("Too many motion records.")
     starts = [i for i, m in enumerate(moves) if m["mode"] == "start"]
     if len(starts) > 512:

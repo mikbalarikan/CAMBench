@@ -1,8 +1,12 @@
-# CAMBench Open · Submission v0.2
+# CAMBench Open · Submission v0.2.1
 
 This protocol accepts tool positions from any CAM system. The service replays those positions against the ten v0.1 tasks. It never runs uploaded programs. Use this benchmark in simulation only. A score cannot establish that a machining program is safe.
 
 [Submit on Hugging Face](https://mikbalarikan-cambench-open.hf.space/#runs) · [Scoring rules](REPLAY.md)
+
+## Export directly from NX
+
+The [NX exporter](NX-EXPORT.md) reads saved projects or normalized motion JSON. It supports multiple tasks and checks the ZIP locally. Version 0.2.1 retains the 0.2 submission schema. The release uses a new evaluator revision, so rankings are tracked separately.
 
 ## Build a submission
 
@@ -34,7 +38,7 @@ Place `meta.json` at the root. Include a folder for each attempted task with exa
 
 | Field | Constraint |
 |---|---|
-| `version` | String `"0.2"` |
+| `version` | String `"0.2"` (also accepts `"0.2.1"`) |
 | `agent`, `backend` | Public labels of 1–64 letters, digits, spaces or `. : / _ + - ( )` with no leading or trailing spaces |
 | `human_in_loop` | Boolean, true if a human intervened during solution generation |
 | `id` | Unique tool ID, 1–32 ASCII letters, digits, underscores, dots or hyphens |
@@ -54,7 +58,9 @@ Export one JSON object per motion line. Linearize arcs in the CAM exporter. Tran
 | ZIP / expanded | 24 MiB / 96 MiB |
 | Metadata / tool list / motion line including newline | 4096 / 65536 / 1024 bytes |
 | Tools / starts / distinct axes per task | 64 / 512 / 32 |
-| Moves per task / per ZIP | 75,000 / 200,000 |
+| Moves per task / per ZIP | 100,000 / 1,000,000 |
+
+The count includes every start, cut and rapid position. ZIP and expanded byte limits still apply. The server processes one task at a time and rejects the whole submission on a format error, even in the last task. `GET /api/status` exposes the accepted schema and record and byte limits.
 
 ## Local service
 

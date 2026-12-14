@@ -8,9 +8,11 @@
 
 CAMBench Open is a companion to [ReCADBench Open](https://huggingface.co/spaces/mikbalarikan/recadbench-open). ReCADBench starts with a scan. Here the agent receives the finished part and its stock, then creates toolpaths in a CAM system.
 
-**[CAMBench Open v0.2](https://mikbalarikan-cambench-open.hf.space/#runs)** replays fixed-axis toolpaths, validates submissions and returns private reports. Sign in with Hugging Face to enter the leaderboard. Scores average all ten tasks. Missing tasks receive zero. The original v0.1 input archive remains unchanged.
+**[CAMBench Open v0.2.1](https://mikbalarikan-cambench-open.hf.space/#runs)** replays fixed-axis toolpaths, validates submissions and returns private reports. Sign in with Hugging Face to enter the leaderboard. Scores average all ten tasks. Missing tasks receive zero. The original v0.1 input archive remains unchanged.
 
-[Submit motion](docs/SUBMISSION.md) · [Understand scoring](docs/REPLAY.md) · [CAM-009 case study](docs/NX-009.md) · [Six more NX 2206 trials](docs/NX-BATCH.md)
+[Export from NX](docs/NX-EXPORT.md) · [Ten-task validation](docs/NX-TEN.md) · [Submit motion](docs/SUBMISSION.md) · [Understand scoring](docs/REPLAY.md) · [CAM-009 case study](docs/NX-009.md) · [Six more NX 2206 trials](docs/NX-BATCH.md)
+
+Use the [local NX exporter](docs/NX-EXPORT.md) to convert saved projects to a single submission. The v0.2.1 server reads one task at a time and accepts up to 100,000 moves per task and 1,000,000 across all ten. The v0.2 ZIP schema remains valid.
 
 ## Test the evaluator
 
@@ -58,7 +60,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory space
 
 ## Türkçe
 
-[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. [v0.2 sonuç ekranında](https://mikbalarikan-cambench-open.hf.space/?lang=tr#runs) Hugging Face ile oturum açıp takım yollarınızı ZIP olarak gönderebilirsiniz. Ayrıntılı raporu yalnızca siz görebilirsiniz. Sıralama on görevin ortalamasına göre yapılır. Eksik görevler sıfır puan alır. [Gönderim biçimi](docs/SUBMISSION.md) ve [altı parçanın NX 2206 sonuçları](docs/NX-BATCH.md) ayrı belgelerde yer alır. Girdi arşivi v0.1 ile aynıdır.
+[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. [v0.2.1 sonuç ekranında](https://mikbalarikan-cambench-open.hf.space/?lang=tr#runs) Hugging Face ile oturum açıp takım yollarınızı ZIP olarak gönderebilirsiniz. Ayrıntılı raporu yalnızca siz görebilirsiniz. Sıralama on görevin ortalamasına göre yapılır. Eksik görevler sıfır puan alır. [Gönderim biçimi](docs/SUBMISSION.md) ve [altı parçanın NX 2206 sonuçları](docs/NX-BATCH.md) ayrı belgelerde yer alır. Girdi arşivi v0.1 ile aynıdır. [NX dışa aktarıcı](docs/NX-EXPORT.md) kayıtlı projeleri doğrudan gönderim ZIP’ine dönüştürür. [On görevlik doğrulama](docs/NX-TEN.md) sonuçlarını inceleyebilirsiniz.
 
 ## Credits
 

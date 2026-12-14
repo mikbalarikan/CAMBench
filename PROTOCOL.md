@@ -1,4 +1,4 @@
-# CAMBench Open • run protocol v0.2
+# CAMBench Open • run protocol v0.2.1
 
 ## What can be tested now
 
@@ -35,4 +35,4 @@ These are experimental scores. They depend on the sample set and evaluator revis
 
 ## Evidence and release checks
 
-CAM-001, CAM-013 and CAM-050 have two synthetic strategies each and negative controls at two densities. [CAM-009](docs/NX-009.md) has a native NX trial. [Six additional native NX trials](docs/NX-BATCH.md) cover the remaining tasks. Review the limitations of the rib, flange and curved opening checks before using scores as a general measure of agent accuracy. A production installation needs its own sign-in, isolation and durable storage checks.
+All ten tasks now have [native NX validation runs](docs/NX-TEN.md). CAM-001, CAM-013 and CAM-050 also have two synthetic strategies each and negative controls at two densities. [CAM-009](docs/NX-009.md) has a native NX trial. [Six additional native NX trials](docs/NX-BATCH.md) cover the remaining tasks. Review the limitations of the rib, flange and curved opening checks before using scores as a general measure of agent accuracy. A production installation needs its own sign-in, isolation and durable storage checks.

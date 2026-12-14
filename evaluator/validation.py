@@ -11,12 +11,13 @@ from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED, ZIP_STORED
 from zlib import error as ZlibError
 
 TASKS = tuple("CAM-%03d" % n for n in [1, 6, 9, 13, 32, 41, 42, 45, 47, 50])
-VERSION = "0.2"
+VERSION = "0.2.1"
+SCHEMA = "0.2"
 MIB = 1024**2
 ZIP_LIMIT = 24 * MIB
 DECODED_LIMIT = 96 * MIB
-TASK_MOVES = 75_000
-TOTAL_MOVES = 200_000
+TASK_MOVES = 100_000
+TOTAL_MOVES = TASK_MOVES * len(TASKS)
 TASK_FILES = {"tools.json", "motion.jsonl"}
 ALLOWED = {"meta.json"} | {f"{tid}/{name}" for tid in TASKS for name in TASK_FILES | {""}}
 
@@ -66,7 +67,7 @@ def _label(value):
 def _metadata(meta):
     check(isinstance(meta, dict) and set(meta) == {"version", "agent", "backend", "human_in_loop"},
           "meta.json requires version, agent, backend and human_in_loop.")
-    check(meta["version"] == VERSION, 'Expected version "0.2".')
+    check(meta["version"] in (SCHEMA, VERSION), 'Expected submission format "0.2" or "0.2.1".')
     check(all(_label(meta[k]) for k in ("agent", "backend")), "Invalid agent or backend label.")
     check(type(meta["human_in_loop"]) is bool, "human_in_loop must be a boolean.")
     return meta
@@ -103,7 +104,8 @@ def _moves(stream, ids, remaining):
     while line := stream.readline(1025):
         try:
             check(len(line) <= 1024, "Motion line too long.")
-            check(len(output) < min(TASK_MOVES, remaining), "Move count exceeds submission limit.")
+            check(len(output) < TASK_MOVES, f"Task exceeds {TASK_MOVES:,} motion records.")
+            check(len(output) < remaining, f"Archive exceeds {TOTAL_MOVES:,} motion records.")
             move = decode(line)
             check(isinstance(move, dict) and set(move) == {"tool", "mode", "xyz", "axis"}, "Wrong move fields.")
             check(isinstance(move["tool"], str) and move["tool"] in ids, "Unknown tool id.")
@@ -126,7 +128,7 @@ def _moves(stream, ids, remaining):
     return output
 
 
-def parse(data: bytes, *, header_only=False):
+def iter_submission(data: bytes, *, header_only=False):
     """Read ZIP members in memory without extracting files or trusting submitted paths."""
     check(0 < len(data) <= ZIP_LIMIT, "ZIP must contain data and be at most 24 MiB.")
     # Bound directory parsing before ZipFile allocates one Python object per entry.
@@ -152,13 +154,15 @@ def parse(data: bytes, *, header_only=False):
             check("meta.json" in names and archive.getinfo("meta.json").file_size <= 4096, "Missing or invalid meta.json.")
             with archive.open("meta.json") as stream:
                 meta = _metadata(decode(stream.read(4097)))
-            tasks, remaining = {}, TOTAL_MOVES
+            yield meta
+            found, remaining = False, TOTAL_MOVES
             for tid in TASKS:
                 if not any(name.startswith(tid + "/") for name in names):
                     continue
                 check(all(f"{tid}/{x}" in names for x in TASK_FILES), f"{tid} needs tools.json and motion.jsonl.")
+                found = True
                 if header_only:
-                    tasks[tid] = None
+                    yield tid, None
                     continue
                 try:
                     with archive.open(tid + "/tools.json") as stream:
@@ -166,17 +170,22 @@ def parse(data: bytes, *, header_only=False):
                     ids = _tools(tools)
                     with archive.open(tid + "/motion.jsonl") as stream:
                         moves = _moves(stream, ids, remaining)
-                    tasks[tid] = (tools, moves)
                     remaining -= len(moves)
+                    yield tid, (tools, moves)
+                    del tools, moves
                 except Invalid as exc:
                     raise Invalid(f"{tid}: {exc}") from exc
-            check(tasks, "Submit at least one task.")
-            return meta, tasks
+            check(found, "Submit at least one task.")
     except Invalid:
         raise
     except (BadZipFile, struct.error, ZlibError, OSError, RuntimeError, ValueError, EOFError, OverflowError) as exc:
         raise Invalid("Invalid ZIP data.") from exc
 
+
+def parse(data: bytes, *, header_only=False):
+    """Materialize all records for callers that need them together."""
+    records = iter_submission(data, header_only=header_only)
+    return next(records), dict(records)
 
 
 if __name__ == "__main__":
@@ -186,8 +195,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         with args.archive:
-            _, tasks = parse(args.archive.read(ZIP_LIMIT + 1))
+            stream = iter_submission(args.archive.read(ZIP_LIMIT + 1))
+            next(stream)
+            total = 0
+            for task, (tools, moves) in stream:
+                total += len(moves)
+                print(f"{task}  {len(tools)} tools  {len(moves):,} moves")
+                del moves
     except Invalid as error:
         parser.error(str(error))
-    for task, (tools, moves) in tasks.items():
-        print(f"{task}  {len(tools)} tools  {len(moves)} moves")
+    print(f"Total: {total:,} / {TOTAL_MOVES:,} moves")

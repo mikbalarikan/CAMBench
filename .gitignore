@@ -7,6 +7,10 @@ __pycache__/
 *.step
 *.stp
 *.prt
+*.cls
+capture.json
+assembly.json
+motion.json
 .env
 .venv/
 .runtime/
