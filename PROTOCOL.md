@@ -1,4 +1,4 @@
-# CAMBench Open • run protocol v0.2 RC
+# CAMBench Open • run protocol v0.2
 
 ## What can be tested now
 
@@ -21,7 +21,7 @@ Use **complete** only if all requested features have generated cutting motion an
 
 ## Evaluation
 
-Submit the tool list and ordered motion using the [ZIP schema](docs/SUBMISSION.md). Keep native projects and verification evidence for audit. The scorer reads only the JSON data. It uses the original stock throughout all orientations and tracks removed samples across setups.
+[Open the submission page](https://mikbalarikan-cambench-open.hf.space/#runs) and submit the tool list and ordered motion using the [ZIP schema](docs/SUBMISSION.md). Keep native projects and verification evidence for audit. The scorer reads only the JSON data. It uses the original stock throughout all orientations and tracks removed samples across setups.
 
 | Component | Points | Measure |
 | --- | ---: | --- |

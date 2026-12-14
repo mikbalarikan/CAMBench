@@ -1,6 +1,6 @@
 # NX 2206 · six-part validation
 
-The release candidate processed six more native Siemens NX 2206 projects. Each project was saved and reopened. All 40 operations retained their paths. Re-exported CLSF files matched their initial exports byte for byte. No operation reported a gouge in its generation check. These results apply to the recorded tool definitions and the simulated geometry.
+Pre-release validation covered six more native Siemens NX 2206 projects. Each project was saved and reopened. All 40 operations retained their paths. Re-exported CLSF files matched their initial exports byte for byte. No operation reported a gouge in its generation check. These results apply to the recorded tool definitions and the simulated geometry.
 
 | Task | Operations | Motion records | Regions passed | Score | Denser sample set |
 | --- | ---: | ---: | ---: | ---: | ---: |

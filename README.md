@@ -8,7 +8,7 @@
 
 CAMBench Open is a companion to [ReCADBench Open](https://huggingface.co/spaces/mikbalarikan/recadbench-open). ReCADBench starts with a scan. Here the agent receives the finished part and its stock, then creates toolpaths in a CAM system.
 
-**v0.2 release candidate** adds fixed-axis motion replay, ZIP validation, private reports and an optional authenticated leaderboard. The public gallery and input archive remain at v0.1. Scores from development runs are provisional.
+**[CAMBench Open v0.2](https://mikbalarikan-cambench-open.hf.space/#runs)** replays fixed-axis toolpaths, validates submissions and returns private reports. Sign in with Hugging Face to enter the leaderboard. Scores average all ten tasks. Missing tasks receive zero. The original v0.1 input archive remains unchanged.
 
 [Submit motion](docs/SUBMISSION.md) · [Understand scoring](docs/REPLAY.md) · [CAM-009 case study](docs/NX-009.md) · [Six more NX 2206 trials](docs/NX-BATCH.md)
 
@@ -58,7 +58,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory space
 
 ## Türkçe
 
-[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. v0.2 aday sürümü takım yollarını bağımsız olarak değerlendirir. [Gönderim biçimi](docs/SUBMISSION.md) ve [altı parçanın NX 2206 sonuçları](docs/NX-BATCH.md) ayrı belgelerde yer alır. Herkese açık galeri v0.1 sürümünde kalır.
+[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. [v0.2 sonuç ekranında](https://mikbalarikan-cambench-open.hf.space/?lang=tr#runs) Hugging Face ile oturum açıp takım yollarınızı ZIP olarak gönderebilirsiniz. Ayrıntılı raporu yalnızca siz görebilirsiniz. Sıralama on görevin ortalamasına göre yapılır. Eksik görevler sıfır puan alır. [Gönderim biçimi](docs/SUBMISSION.md) ve [altı parçanın NX 2206 sonuçları](docs/NX-BATCH.md) ayrı belgelerde yer alır. Girdi arşivi v0.1 ile aynıdır.
 
 ## Credits
 

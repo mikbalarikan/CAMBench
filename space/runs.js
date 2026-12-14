@@ -105,7 +105,7 @@
       say('Takım yolu gönder','Submit a toolpath')+'</h3><p>'+say(
       'meta.json ile en az bir görev için tools.json ve motion.jsonl içeren bir arşiv seçin. Eksik görevler on görevlik ortalamada sıfır sayılır.',
       'Include meta.json plus tools.json and motion.jsonl for at least one task. Missing tasks count as zero in the ten-task average.')+
-      '</p><a class="textlink" href="/docs/SUBMISSION.md" target="_blank" rel="noopener">'+
+      '</p><a class="textlink" href="https://github.com/mikbalarikan/CAMBench/blob/main/docs/SUBMISSION.md" target="_blank" rel="noopener">'+
       say('Gönderim biçimi','Submission format')+' ↗</a><p class="run-limit">'+
       say('Deneysel puanlama fikstürü ve tezgâhı doğrulamaz.','Experimental scoring does not verify fixtures or the machine.')+'</p>'+form+'</div><div id="run-report" class="run-block" aria-live="polite"></div></div>'+
       ranking();

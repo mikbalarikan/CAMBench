@@ -2,6 +2,8 @@
 
 This protocol accepts tool positions from any CAM system. The service replays those positions against the ten v0.1 tasks. It never runs uploaded programs. Use this benchmark in simulation only. A score cannot establish that a machining program is safe.
 
+[Submit on Hugging Face](https://mikbalarikan-cambench-open.hf.space/#runs) · [Scoring rules](REPLAY.md)
+
 ## Build a submission
 
 Run this Python example from the repository root to create a minimal, partial input. The three moves exercise the transport and replay pipeline. They do not solve the task.
