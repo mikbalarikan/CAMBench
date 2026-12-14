@@ -10,7 +10,24 @@
     rejected: ['Reddedildi','Rejected']
   };
   const statusLabel = key => say(...(statusLabels[key] || ['Bilinmiyor','Unknown']));
-  const value = n => Number(n).toFixed(2);
+  const value = n => Number(n).toFixed(4);
+  function coverage(result) {
+    const m=result.metrics;
+    if (!m?.regions) return '';
+    const failed=(m.lowest_regions||[]).filter(item=>!item.complete);
+    let info='<small class="coverage">'+Number(m.completed_regions)+' / '+Number(m.regions)+
+      say(' bölge geçti',' regions passed')+'</small>';
+    if (failed.length) {
+      const percent=x=>x==null?'—':(100*Number(x)).toFixed(1)+'%';
+      info+='<details><summary>'+say('Eksik bölgeler','Incomplete regions')+'</summary>'+
+        '<small>'+say('Talaş kaldırma / yüzeye yakın örnekler','Removal / near-surface samples')+'</small>'+
+        failed.map(item=>'<small><b>'+esc(item.name)+'</b><br>'+percent(item.removal)+
+        ' / '+percent(item.dimensional)+'</small>').join('')+
+        (failed.length<m.regions-m.completed_regions?'<small>'+say('Bazı bölgeler gösteriliyor.','Showing a subset.')+'</small>':'')+
+        '</details>';
+    }
+    return info;
+  }
   const busy = () => uploading || ['queued', 'running'].includes(report?.status);
   const remember = id => { try {sessionStorage.setItem('cam-run',id)} catch {} };
   async function api(path, config={}) {
@@ -43,10 +60,13 @@
         (typeof report.score==='number' ? '<strong class="run-score">'+value(report.score)+' / 100</strong>':'')+'</div>';
       if (report.error) html+='<p>'+esc(report.error)+'</p>';
       if (report.tasks) {
+        const count=Object.values(report.tasks).filter(r=>r.status!=='missing').length;
+        html+='<p class="run-count">'+count+' / 10 '+say('görev gönderildi. Genel puan on görev üzerinden hesaplanır.',
+          'tasks submitted. The overall score averages all ten tasks.')+'</p>';
         const body=Object.entries(report.tasks).map(([tid,result])=>{
           const reasons=(result.reasons||[]).map(esc).join(', ');
           const task=tasks.find(r=>r.id===tid);
-          return '<tr><td>'+esc(tid)+'</td><td>'+esc(task?title(task):tid)+'</td><td>'+statusLabel(result.status)+
+          return '<tr><td>'+esc(tid)+'</td><td>'+esc(task?title(task):tid)+'</td><td>'+statusLabel(result.status)+coverage(result)+
             (reasons?'<small>'+reasons+'</small>':'')+'</td><td>'+value(result.score)+'</td></tr>';
         }).join('');
         html+=table([say('Kod','ID'),say('Parça','Part'),say('Durum','Status'),say('Puan','Score')],body);
@@ -78,15 +98,16 @@
         'I agree to publish the agent and CAM labels, assistance flag, date and score. Three submissions per UTC day.')+'</label>':'')+
       '<div class="buttons"><button id="run-submit" class="primary">'+say('Hareketleri değerlendir','Evaluate motion')+'</button>'+
       (ranked?'<button type="button" class="secondary" id="run-logout">'+say('Çıkış','Sign out')+'</button>':'')+'</div></form>';
-    const banner=state.staging?'<p class="staging">'+say('Test ortamı · Puanlar geçicidir.','Staging · Scores are temporary.')+'</p>':'';
+    const banner=state.staging?'<p class="staging">'+say('Özel test ortamı · Sonuçlar genel sıralamaya girmez.','Private staging · Scores do not enter the public ranking.')+'</p>':'';
     panel.innerHTML=banner+'<div class="heading"><h2>'+say('Sonuçlar','Runs')+'</h2><small>'+
-      (ranked?say('Açık sıralama','Ranked'):say('Yerel deneme · Sıralama dışı','Local · Unranked'))+
+      (ranked?(state.staging?say('Deneme sıralaması','Test ranking'):say('Açık sıralama','Ranked')):say('Yerel deneme · Sıralama dışı','Local · Unranked'))+
       ' / v'+esc(state.version)+'</small></div><div class="run-board"><div class="run-block"><h3>'+
       say('Takım yolu gönder','Submit a toolpath')+'</h3><p>'+say(
       'meta.json ile en az bir görev için tools.json ve motion.jsonl içeren bir arşiv seçin. Eksik görevler on görevlik ortalamada sıfır sayılır.',
       'Include meta.json plus tools.json and motion.jsonl for at least one task. Missing tasks count as zero in the ten-task average.')+
       '</p><a class="textlink" href="/docs/SUBMISSION.md" target="_blank" rel="noopener">'+
-      say('Gönderim biçimi','Submission format')+' ↗</a>'+form+'</div><div id="run-report" class="run-block" aria-live="polite"></div></div>'+
+      say('Gönderim biçimi','Submission format')+' ↗</a><p class="run-limit">'+
+      say('Deneysel puanlama fikstürü ve tezgâhı doğrulamaz.','Experimental scoring does not verify fixtures or the machine.')+'</p>'+form+'</div><div id="run-report" class="run-block" aria-live="polite"></div></div>'+
       ranking();
     if ($('#run-file')) $('#run-file').onchange=event=>{
       $('#run-selected').textContent=event.target.files[0]?.name || say('ZIP dosyası seç','Choose ZIP file');

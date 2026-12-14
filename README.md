@@ -10,7 +10,7 @@ CAMBench Open is a companion to [ReCADBench Open](https://huggingface.co/spaces/
 
 **v0.2 release candidate** adds fixed-axis motion replay, ZIP validation, private reports and an optional authenticated leaderboard. The public gallery and input archive remain at v0.1. Scores from development runs are provisional.
 
-[Submit motion](docs/SUBMISSION.md) · [Understand scoring](docs/REPLAY.md) · [Read the NX 2206 case study](docs/NX-009.md)
+[Submit motion](docs/SUBMISSION.md) · [Understand scoring](docs/REPLAY.md) · [CAM-009 case study](docs/NX-009.md) · [Six more NX 2206 trials](docs/NX-BATCH.md)
 
 ## Test the evaluator
 
@@ -58,7 +58,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory space
 
 ## Türkçe
 
-[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. v0.2 aday sürümü takım yollarını bağımsız olarak değerlendirir. [Gönderim biçimi](docs/SUBMISSION.md) ve [NX 2206 denemesi](docs/NX-009.md) ayrı belgelerde yer alır. Herkese açık galeri v0.1 sürümünde kalır.
+[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. v0.2 aday sürümü takım yollarını bağımsız olarak değerlendirir. [Gönderim biçimi](docs/SUBMISSION.md) ve [altı parçanın NX 2206 sonuçları](docs/NX-BATCH.md) ayrı belgelerde yer alır. Herkese açık galeri v0.1 sürümünde kalır.
 
 ## Credits
 

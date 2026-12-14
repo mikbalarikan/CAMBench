@@ -31,3 +31,9 @@
 .run-score{font:16px var(--mono)}
 @media(max-width:960px){.run-board{display:grid;grid-template-columns:minmax(0,1fr)}.run-board>.run-block:first-child{max-width:none}}
 @media(max-width:600px){nav:has(.run-tab:not([hidden])) .method{display:none}.run-block{padding:16px}#runs .heading small{font-size:12px}#runs .heading{gap:8px}}
+
+.run-table details{margin-top:.4rem;min-width:100px}
+.run-table summary{cursor:pointer;color:var(--cyan);font-size:13px}
+.run-table details small{margin:.4rem 0}
+.run-table .coverage{font-variant-numeric:tabular-nums;white-space:nowrap}
+#runs .run-limit,#runs .run-count{color:var(--silver);font-size:13px}
