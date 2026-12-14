@@ -1,0 +1,193 @@
+"""Strict, side-effect-free CAMBench v0.2 submission parser."""
+from __future__ import annotations
+
+from io import BytesIO
+import json
+import math
+import struct
+import re
+import stat
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED, ZIP_STORED
+from zlib import error as ZlibError
+
+TASKS = tuple("CAM-%03d" % n for n in [1, 6, 9, 13, 32, 41, 42, 45, 47, 50])
+VERSION = "0.2"
+MIB = 1024**2
+ZIP_LIMIT = 24 * MIB
+DECODED_LIMIT = 96 * MIB
+TASK_MOVES = 75_000
+TOTAL_MOVES = 200_000
+TASK_FILES = {"tools.json", "motion.jsonl"}
+ALLOWED = {"meta.json"} | {f"{tid}/{name}" for tid in TASKS for name in TASK_FILES | {""}}
+
+
+class Invalid(ValueError):
+    """An error fit for display to a submitter."""
+
+
+def check(condition, message):
+    if not condition:
+        raise Invalid(message)
+
+
+def _unique(pairs):
+    result = dict(pairs)
+    check(len(result) == len(pairs), "Duplicate JSON field.")
+    return result
+
+
+def _bad_number(_):
+    raise Invalid("Non-finite JSON number.")
+
+
+def decode(data: bytes):
+    try:
+        return json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique, parse_constant=_bad_number)
+    except Invalid:
+        raise
+    except (RecursionError, ValueError, UnicodeError) as exc:
+        raise Invalid("Invalid UTF-8 JSON.") from exc
+
+
+def _number(value, lo, hi):
+    return type(value) in (float, int) and lo <= value <= hi
+
+
+def _vector(v):
+    return isinstance(v, list) and len(v) == 3 and all(_number(x, -2500, 2500) for x in v)
+
+
+def _label(value):
+    return isinstance(value, str) and 1 <= len(value) <= 64 and value == value.strip() and all(
+        c.isalnum() or c in " .:/_+-()" for c in value
+    )
+
+
+def _metadata(meta):
+    check(isinstance(meta, dict) and set(meta) == {"version", "agent", "backend", "human_in_loop"},
+          "meta.json requires version, agent, backend and human_in_loop.")
+    check(meta["version"] == VERSION, 'Expected version "0.2".')
+    check(all(_label(meta[k]) for k in ("agent", "backend")), "Invalid agent or backend label.")
+    check(type(meta["human_in_loop"]) is bool, "human_in_loop must be a boolean.")
+    return meta
+
+
+def _tools(tools):
+    check(isinstance(tools, list) and 1 <= len(tools) <= 64, "Expected 1 to 64 tools.")
+    ids = set()
+    for tool in tools:
+        fields = {"id", "kind", "diameter_mm", "flute_mm", "stickout_mm", "holder_diameter_mm"}
+        check(isinstance(tool, dict) and fields <= set(tool) <= fields | {"tip_angle_deg"}, "Wrong tool fields.")
+        name = tool["id"]
+        check(isinstance(name, str) and re.fullmatch(r"[\w.-]{1,32}", name, re.ASCII) and name not in ids,
+              "Invalid or duplicate tool id.")
+        ids.add(name)
+        typ = tool["kind"]
+        check(typ in ("flat", "ball", "drill"), "Only flat, ball and drill are supported.")
+        d = tool["diameter_mm"]
+        check(_number(d, .05, 150) and _number(tool["holder_diameter_mm"], d, 250), "Invalid diameters.")
+        check(_number(tool["flute_mm"], .01, 500) and _number(tool["stickout_mm"], tool["flute_mm"], 500),
+              "Invalid flute or stickout.")
+        if typ == "ball":
+            check(tool["flute_mm"] >= d / 2, "Ball flute must include the full radius.")
+        if typ in ("flat", "ball"):
+            check(tool.setdefault("tip_angle_deg", 180) == 180, "Mill tip_angle_deg must equal 180.")
+        else:
+            check(_number(tool.get("tip_angle_deg"), 60, 180), "Invalid drill tip angle.")
+    return ids
+
+
+def _moves(stream, ids, remaining):
+    output = []
+    starts, orientations = 0, set()
+    while line := stream.readline(1025):
+        try:
+            check(len(line) <= 1024, "Motion line too long.")
+            check(len(output) < min(TASK_MOVES, remaining), "Move count exceeds submission limit.")
+            move = decode(line)
+            check(isinstance(move, dict) and set(move) == {"tool", "mode", "xyz", "axis"}, "Wrong move fields.")
+            check(isinstance(move["tool"], str) and move["tool"] in ids, "Unknown tool id.")
+            check(_vector(move["xyz"]) and _vector(move["axis"]), "Invalid xyz or axis.")
+            axis = move["axis"]
+            check(abs(math.hypot(*axis) - 1) <= 1e-5, "Tool axis must be a unit vector.")
+            if move["mode"] == "start":
+                check(not output or output[-1]["mode"] != "start", "Empty operation.")
+                starts += 1
+                orientations.add(tuple(axis))
+                check(starts <= 512 and len(orientations) <= 32, "Too many starts or orientations.")
+            else:
+                check(move["mode"] in ("rapid", "cut") and output, "Expected start, then cut or rapid.")
+                check(output[-1]["axis"] == axis and output[-1]["tool"] == move["tool"],
+                      "Changing tool or axis requires start.")
+            output.append(move)
+        except Invalid as exc:
+            raise Invalid(f"Line {len(output)+1}: {exc}") from exc
+    check(output and output[-1]["mode"] != "start", "Expected at least one nonempty operation.")
+    return output
+
+
+def parse(data: bytes, *, header_only=False):
+    """Read ZIP members in memory without extracting files or trusting submitted paths."""
+    check(0 < len(data) <= ZIP_LIMIT, "ZIP must contain data and be at most 24 MiB.")
+    # Bound directory parsing before ZipFile allocates one Python object per entry.
+    check(data[:4] == b"PK\x03\x04" and data.count(b"PK\x01\x02") <= 64, "Invalid or oversized ZIP directory.")
+    try:
+        with ZipFile(BytesIO(data)) as archive:
+            members = archive.infolist()
+            check(len(members) <= len(ALLOWED), "Too many ZIP entries.")
+            names = set()
+            for item in members:
+                name = item.orig_filename
+                check(name in ALLOWED and name not in names, "Unexpected or duplicate ZIP path.")
+                names.add(name)
+                check(item.compress_type in (ZIP_STORED, ZIP_DEFLATED) and not item.flag_bits & 1,
+                      "Only unencrypted stored or deflated entries are accepted.")
+                filetype = stat.S_IFMT(item.external_attr >> 16)
+                check(filetype in (0, stat.S_IFDIR if item.is_dir() else stat.S_IFREG), "Invalid ZIP member type.")
+                if item.is_dir():
+                    check(item.file_size == 0, "Unexpected directory content.")
+                if name.endswith("tools.json"):
+                    check(item.file_size <= 65536, "tools.json too large.")
+            check(sum(item.file_size for item in members) <= DECODED_LIMIT, "Expanded data exceeds 96 MiB.")
+            check("meta.json" in names and archive.getinfo("meta.json").file_size <= 4096, "Missing or invalid meta.json.")
+            with archive.open("meta.json") as stream:
+                meta = _metadata(decode(stream.read(4097)))
+            tasks, remaining = {}, TOTAL_MOVES
+            for tid in TASKS:
+                if not any(name.startswith(tid + "/") for name in names):
+                    continue
+                check(all(f"{tid}/{x}" in names for x in TASK_FILES), f"{tid} needs tools.json and motion.jsonl.")
+                if header_only:
+                    tasks[tid] = None
+                    continue
+                try:
+                    with archive.open(tid + "/tools.json") as stream:
+                        tools = decode(stream.read(65537))
+                    ids = _tools(tools)
+                    with archive.open(tid + "/motion.jsonl") as stream:
+                        moves = _moves(stream, ids, remaining)
+                    tasks[tid] = (tools, moves)
+                    remaining -= len(moves)
+                except Invalid as exc:
+                    raise Invalid(f"{tid}: {exc}") from exc
+            check(tasks, "Submit at least one task.")
+            return meta, tasks
+    except Invalid:
+        raise
+    except (BadZipFile, struct.error, ZlibError, OSError, RuntimeError, ValueError, EOFError, OverflowError) as exc:
+        raise Invalid("Invalid ZIP data.") from exc
+
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Validate a CAMBench ZIP locally without replay.")
+    parser.add_argument("archive", type=argparse.FileType("rb"))
+    args = parser.parse_args()
+    try:
+        with args.archive:
+            _, tasks = parse(args.archive.read(ZIP_LIMIT + 1))
+    except Invalid as error:
+        parser.error(str(error))
+    for task, (tools, moves) in tasks.items():
+        print(f"{task}  {len(tools)} tools  {len(moves)} moves")

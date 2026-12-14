@@ -1,0 +1,33 @@
+#runs[hidden],.run-tab[hidden],.run-block:empty{display:none}
+#runs{border-top:1px solid var(--steel);padding:36px 0 58px;scroll-margin-top:12px}
+#runs .heading small{font:13px var(--mono);color:var(--cyan)}
+.run-board{display:flex;align-items:flex-start;gap:18px}
+.run-block{padding:22px 24px;background:var(--base);border:1px solid var(--steel);border-radius:14px;min-width:0;flex:1}
+.run-board>.run-block:first-child{max-width:600px}
+.run-board+.run-block{margin-top:18px}
+#runs h3{font-size:20px;margin:0}
+#runs p,#runs label{font-size:15px;color:var(--silver);display:block;margin:9px 0 13px;line-height:1.55}
+#runs .textlink,.run-score{color:var(--cyan)}
+#runs .primary{width:fit-content}
+#runs a.primary{margin-top:18px}
+#run-form{margin-top:18px;padding-top:14px;border-top:1px solid var(--steel)}
+#runs label.run-picker{padding:12px 16px;color:var(--white);border:1px dashed var(--cyan);position:relative;cursor:pointer;overflow-wrap:anywhere;background:var(--deep);border-radius:8px}
+#runs .run-picker:focus-within,#runs .run-picker:hover{outline:2px solid var(--cyan)}
+#run-file{width:100%;height:100%;inset:0;opacity:0;position:absolute;cursor:pointer}
+#runs p.staging{color:var(--lime);font-weight:650}
+#run-file::file-selector-button{padding:7px 12px;background:var(--panel);border:1px solid var(--steel);color:var(--white);cursor:pointer;border-radius:5px;margin-right:10px}
+#runs .buttons{margin-top:15px}
+#runs .buttons :disabled{opacity:.55;cursor:progress}
+#runs .run-consent{font-size:13px}
+.run-consent input{accent-color:var(--cyan)}
+.run-table{max-width:100%;overflow:auto;margin:12px 0}
+.run-table table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.run-table th{color:var(--silver);font-size:12px;letter-spacing:.4px}
+.run-table td,.run-table th{padding:9px 8px;border-bottom:1px solid var(--steel)}
+.run-table td{overflow-wrap:anywhere;min-width:72px}
+.run-table td:first-child,.run-table td:last-child{font-family:var(--mono);white-space:nowrap}
+.run-table td:last-child,.run-table th:last-child{text-align:right}
+.run-table td small{display:block;color:var(--silver)}
+.run-score{font:16px var(--mono)}
+@media(max-width:960px){.run-board{display:grid;grid-template-columns:minmax(0,1fr)}.run-board>.run-block:first-child{max-width:none}}
+@media(max-width:600px){nav:has(.run-tab:not([hidden])) .method{display:none}.run-block{padding:16px}#runs .heading small{font-size:12px}#runs .heading{gap:8px}}

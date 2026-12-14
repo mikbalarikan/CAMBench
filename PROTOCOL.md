@@ -1,4 +1,4 @@
-# CAMBench Open • run protocol v0.1
+# CAMBench Open • run protocol v0.2 RC
 
 ## What can be tested now
 
@@ -19,22 +19,20 @@ The target and stock are supplied in the same model frame in millimetres. Keep t
 
 Use **complete** only if all requested features have generated cutting motion and supporting verification. Use **partial** for unfinished work, **blocked** for execution constraints. The input checker only verifies the published ZIP.
 
-## Proposed scoring for a future release
+## Evaluation
 
-The nominal model is public. A reliable score requires independent replay of the submitted motion against a common stock. A participant's final solid or self-reported gouge count is insufficient. The following specification is provisional and no official scores are available yet.
+Submit the tool list and ordered motion using the [ZIP schema](docs/SUBMISSION.md). Keep native projects and verification evidence for audit. The scorer reads only the JSON data. It uses the original stock throughout all orientations and tracks removed samples across setups.
 
-1. Publish versioned tooling, workholding geometry, operation regions and tolerances for each setup. Normalize cutter locations to the part frame and validate the submitted data. Do not run participant code.
-2. Subtract swept cutter volumes from the stock in order. Carry the remaining solid into each setup. Reject absent cutting motion, critical overcuts outside the agreed tolerance envelope, verified collisions and rapid moves through stock. Investigate simulator failures separately.
-3. Evaluate each required feature in its region. Weight features independently so a large pocket cannot conceal missed small holes. Protect the entire nominal body against overcut. Exclude unrequested regions from residual stock penalties.
-
-| Proposed component | Points | Example |
+| Component | Points | Measure |
 | --- | ---: | --- |
-| Required feature completion | 45 | CAM-032 checks distinct hole locations and counterbores |
-| Dimensional accuracy | 35 | CAM-047 checks hole axes and exit positions |
-| Residual stock | 20 | CAM-045 checks the triangular pockets individually |
+| Completion | 45 | Share of required regions reaching both sample thresholds |
+| Near-surface coverage | 35 | Mean fraction of near-surface witnesses removed per region |
+| Material removal | 20 | Mean fraction of requested removal samples cleared per region |
 
-The proposed overall score is the mean over ten tasks, with missing submissions counted as zero. Publish task-level details alongside the mean. Track time, path length and setups separately until the machine model is standardized. A future verification badge could recognize reproduction of the toolpaths from the native project.
+A region requires 98% removal coverage and 95% near-surface coverage when both sample types exist. A missed critical feature can be obscured by an aggregate, so check the region-level report. The overall score is the mean over ten tasks, with zero for missing or rejected tasks. A backend failure must be resolved before reporting a result. Log time and setup count separately. For exact gates, tool models, limits and sensitivity tests see [Replay](docs/REPLAY.md).
 
-## Calibration targets
+These are experimental scores. They depend on the sample set and evaluator revision. Some features are grouped using geometric envelopes. Coverage of ribs, markings, angled bore exits and small blends still needs independent CAM trials. A high score cannot establish compliance with a drawing, safe workholding or a collision-free machine cycle. Keep assisted and autonomous results separate.
 
-Start with CAM-001, CAM-013 and CAM-050. Compare two valid strategies per task and negative controls including empty motion, missing features, inverted axes, excess depth, lost stock between setups and collisions. Repeat at two simulation resolutions and publish sensitivity and failure cases before opening ranked submissions.
+## Evidence and release checks
+
+CAM-001, CAM-013 and CAM-050 have two synthetic strategies each and negative controls at two densities. [CAM-009](docs/NX-009.md) has a native NX trial. Validate the other six tasks with independent CAM paths and inspect region boundaries before using the scores as a general measure of agent accuracy. Confirm hosted sign-in, isolation between accounts and recovery of the board from durable storage before opening a persistent public ranking.

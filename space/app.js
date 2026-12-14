@@ -47,6 +47,7 @@ function translate(){
  $('#feature').setAttribute('aria-label',say('CAM-045 görevine bak','Explore CAM-045'));
  $('#zip').href=fileMode?'CAMBench-pilot-inputs.zip':file('CAMBench-Open-v0.1.zip');
  render();
+ document.dispatchEvent(new Event('cambench:language'));
 }
 function show(html){
  $('#inside').innerHTML=html;$('#close').onclick=()=>dialog.close();
@@ -72,10 +73,12 @@ function detail(id){
  openViewer(id);
 }
 function protocol(){
- show(`<div class="dhead row"><div><small>CAMBench Open &nbsp;/&nbsp; v0.1</small><h2 id="dialogTitle">${say('Uygulama protokolü','Run protocol')}</h2></div>${closeButton()}</div>
+ const live=!$('#runs').hidden;
+ const notice=live?say('Takım hareketlerini Sonuçlar bölümünden değerlendirebilirsiniz. Her eksik görev genel ortalamada sıfırdır.','Use Runs to evaluate cutter motion. Missing tasks count as zero in the overall mean.'):say('Bu açık geliştirme seti yerel denemeler içindir.','This development set supports local runs.');
+ show(`<div class="dhead row"><div><small>CAMBench Open &nbsp;/&nbsp; v${live?'0.2':'0.1'}</small><h2 id="dialogTitle">${say('Uygulama protokolü','Run protocol')}</h2></div>${closeButton()}</div>
  <div class="methodbody">${say(
- '<p>Bu açık geliştirme seti yerel denemeler içindir. Otomatik puanlama ve sonuç yükleme henüz açık değil.</p><h3>01 &nbsp; Görevi seç</h3><p>ZIP paketini aç. Ajana seçtiğin klasörü ve prompt.tr.txt dosyasını ver. İlk deneme için CAM-001 uygun.</p><h3>02 &nbsp; Takım yollarını oluştur</h3><p>Parçayı ve stoğu aynı koordinat sisteminde aç. task.json içindeki ilk bağlamayı kullan. Kalan stoğu ek bağlamalara aktar. Çalışmayı simülasyonla sınırla.</p><h3>03 &nbsp; Kanıtları sakla</h3><p>CAM projesini, kurulum föyünü, takım listesini, kesici hareketlerini ve doğrulama sonuçlarını kaydet. Yazılım sürümünü ve insan müdahalesini belirt.</p><h3>Önerilen değerlendirme</h3><p>45 puan zorunlu özellikler, 35 puan boyutsal doğruluk, 20 puan kalan stok. Bağımsız simülasyon ve eşiklerin kalibrasyonu sonraki aşamada.</p>',
- '<p>This development set supports local runs. Automated ranking and submissions are not active yet.</p><h3>01 &nbsp; Choose a task</h3><p>Extract the ZIP and give your agent one folder and prompt.en.txt. Start with CAM-001.</p><h3>02 &nbsp; Generate toolpaths</h3><p>Open the part and stock in the same coordinate frame. Follow the first setup in task.json. Transfer the remaining stock between setups. Keep the run in simulation.</p><h3>03 &nbsp; Save evidence</h3><p>Save the CAM project, setup sheet, tooling, cutter motion and verification results. Record software versions and any human intervention.</p><h3>Proposed evaluation</h3><p>45 points for required features, 35 for dimensional accuracy and 20 for remaining stock. Independent replay and tolerance calibration are pending.</p>'
+ '<p>'+notice+'</p><h3>01 &nbsp; Görevi seç</h3><p>ZIP paketini aç. Ajana seçtiğin klasörü ve prompt.tr.txt dosyasını ver. İlk deneme için CAM-001 uygun.</p><h3>02 &nbsp; Takım yollarını oluştur</h3><p>Parçayı ve stoğu aynı koordinat sisteminde aç. task.json içindeki ilk bağlamayı kullan. Kalan stoğu ek bağlamalara aktar. Çalışmayı simülasyonla sınırla.</p><h3>03 &nbsp; Kanıtları sakla</h3><p>CAM projesini, kurulum föyünü, takım listesini, kesici hareketlerini ve doğrulama sonuçlarını kaydet. Yazılım sürümünü ve insan müdahalesini belirt.</p><h3>Önerilen değerlendirme</h3><p>45 puan zorunlu özellikler, 35 puan boyutsal doğruluk, 20 puan kalan stok. Sonuçlar örneklemeye dayanır ve tezgâh onayı sağlamaz.</p>',
+ '<p>'+notice+'</p><h3>01 &nbsp; Choose a task</h3><p>Extract the ZIP and give your agent one folder and prompt.en.txt. Start with CAM-001.</p><h3>02 &nbsp; Generate toolpaths</h3><p>Open the part and stock in the same coordinate frame. Follow the first setup in task.json. Transfer the remaining stock between setups. Keep the run in simulation.</p><h3>03 &nbsp; Save evidence</h3><p>Save the CAM project, setup sheet, tooling, cutter motion and verification results. Record software versions and any human intervention.</p><h3>Proposed evaluation</h3><p>45 points for required features, 35 for dimensional accuracy and 20 for remaining stock. Sampled replay scores do not certify a machine program.</p>'
  )}<a href="https://github.com/mikbalarikan/CAMBench/blob/main/PROTOCOL.md" target="_blank" rel="noopener">GitHub · ${say('Ayrıntılar','Protocol')} ↗</a></div>`);
 }
 dialog.addEventListener('close',()=>{dispose();$('#inside').innerHTML=''});

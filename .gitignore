@@ -8,3 +8,7 @@ __pycache__/
 *.stp
 *.prt
 .env
+.venv/
+.runtime/
+.pytest_cache/
+references/

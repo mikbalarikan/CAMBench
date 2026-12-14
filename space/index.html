@@ -6,6 +6,7 @@
 <meta name="description" content="10 STEP-to-CAM tasks for AI agents. Explore the parts in 3D, get the drawings and download the benchmark.">
 <link rel="icon" href="assets/kumpas.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="runs.css">
 </head><body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
@@ -19,7 +20,7 @@
 </defs></svg>
 <header><div class="wrap bar">
 <a class="brand" href="https://github.com/TurkisiEngineering/turkisi-cad-hub" target="_blank" rel="noopener"><img src="assets/kumpas.svg" width="55" height="55" alt="KUMPAS"><span>Türkişi<small>ENGINEERING</small></span></a>
-<nav><a href="#tasks" class="active" data-tr="Görevler" data-en="Tasks"></a><button class="method" data-tr="Protokol" data-en="Protocol"></button><a class="gh" href="https://github.com/mikbalarikan/CAMBench" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a></nav>
+<nav><a href="#tasks" class="active" data-tr="Görevler" data-en="Tasks"></a><a href="#runs" class="run-tab" hidden data-tr="Sonuçlar" data-en="Runs"></a><button class="method" data-tr="Protokol" data-en="Protocol"></button><a class="gh" href="https://github.com/mikbalarikan/CAMBench" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a></nav>
 <div id="langs"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></div></header>
 <main>
 <section id="hero"><div class="wrap hero">
@@ -39,8 +40,9 @@
 <section class="wrap catalogue" id="tasks"><div class="heading"><h2><span data-tr="Görevler" data-en="Tasks"></span><small id="count"></small></h2>
 <div id="filters"></div><label class="search"><svg><use href="#search"/></svg><input type="search" id="query" data-tr="Görev ara" data-en="Search tasks"></label></div>
 <div id="cards"></div></section>
+<section id="runs" class="wrap" aria-label="CAMBench" hidden></section>
 </main>
 <footer><div class="wrap"><span>CAMBench Open &nbsp; / &nbsp; Türkişi Engineering</span><button class="method" data-tr="Değerlendirme protokolü" data-en="Evaluation protocol"></button><a target="_blank" rel="noopener" href="https://huggingface.co/spaces/mikbalarikan/recadbench-open">ReCADBench ↗</a></div></footer>
 <dialog id="detail"><div id="inside"></div></dialog>
-<script src="catalog.js"></script><script src="viewer.js"></script><script src="app.js"></script>
+<script src="catalog.js"></script><script src="viewer.js"></script><script src="app.js"></script><script src="runs.js"></script>
 </body></html>

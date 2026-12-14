@@ -8,7 +8,22 @@
 
 CAMBench Open is a companion to [ReCADBench Open](https://huggingface.co/spaces/mikbalarikan/recadbench-open). ReCADBench starts with a scan. Here the agent receives the finished part and its stock, then creates toolpaths in a CAM system.
 
-**v0.1 • Public development set.** The ten tasks, bilingual prompts, 3D viewer and archive verifier are available. Run in your own CAM environment. Automatic motion replay, submissions and public ranking are pending.
+**v0.2 release candidate** adds fixed-axis motion replay, ZIP validation, private reports and an optional authenticated leaderboard. The public gallery and input archive remain at v0.1. Scores from development runs are provisional.
+
+[Submit motion](docs/SUBMISSION.md) · [Understand scoring](docs/REPLAY.md) · [Read the NX 2206 case study](docs/NX-009.md)
+
+## Test the evaluator
+
+Use Python 3.12 in an isolated environment. Unit tests build their own fixtures. To score the ten development tasks, maintainers also need the matching reference set in a private directory. The server reads its location from `CAMBENCH_REFERENCES`. Do not put reference data under `space/`. Follow the [deployment guide](docs/SUBMISSION.md) for storage, authentication and consent.
+
+~~~sh
+python -m pip install -r requirements.txt pytest
+python -m pytest -q
+python tools/fetch_assets.py
+python server.py
+~~~
+
+Open [the local service](http://127.0.0.1:7860/). The status endpoint shows which tasks can be scored. Local submissions stay off the leaderboard. Only a ranked deployment enables sign-in and publication.
 
 ## Try one task
 
@@ -28,7 +43,7 @@ python tools/check_inputs.py CAMBench-Open-v0.1.zip
 
 ## Where files live
 
-- **GitHub** hosts the gallery source, [evaluation proposal](PROTOCOL.md) and Python tools.
+- **GitHub** hosts the gallery source, [evaluation protocol](PROTOCOL.md) and Python tools.
 - **[Hugging Face Dataset](https://huggingface.co/datasets/mikbalarikan/cambench-inputs)** hosts the task inputs, drawings, prompts, source references and versioned archive.
 - **[Hugging Face Space](https://huggingface.co/spaces/mikbalarikan/cambench-open)** serves the interactive gallery. The 3D views are display meshes. Use the STEP files for measurement.
 
@@ -43,7 +58,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory space
 
 ## Türkçe
 
-[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Bu sürümde denemeler kendi CAM ortamınızda yapılır. Otomatik puanlama ve sonuç gönderimi henüz açık değildir.
+[Galeride](https://huggingface.co/spaces/mikbalarikan/cambench-open?lang=tr) 10 gerçek parçayı inceleyebilir, modeli döndürebilir ve Türkçe görev metnini kopyalayabilirsiniz. İlk deneme için CAM-001 klasörünü ve prompt.tr.txt dosyasını ajana verin. Parça, stok ve çizim aynı klasördedir. Görevleri kendi CAM ortamınızda çalıştırın. v0.2 aday sürümü takım yollarını bağımsız olarak değerlendirir. [Gönderim biçimi](docs/SUBMISSION.md) ve [NX 2206 denemesi](docs/NX-009.md) ayrı belgelerde yer alır. Herkese açık galeri v0.1 sürümünde kalır.
 
 ## Credits
 
